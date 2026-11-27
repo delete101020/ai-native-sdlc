@@ -1,5 +1,19 @@
 # Changelog
 
+## 4.0.58
+
+Run messages now name a step the way your pipeline names it.
+
+### Fixed
+
+- Notifications, errors and CLI views showed a step by its agent id (for
+  example "Pipeline run … started — current step: cr-ba") instead of the
+  step's own `name`. They now use the step name, and fall back to the agent
+  id only when the step has no name. This covers the run-started message,
+  advance/review/reset/reopen notices, the drift report, the run errors, the
+  stop reason when a batched step hits its batch limit, rejection feedback,
+  `aidlc watch` and the CLI dashboard.
+
 ## 4.0.57
 
 Autopilot no longer fails a step right away after you redo an earlier step.
