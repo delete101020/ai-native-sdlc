@@ -257,6 +257,7 @@ import {
   saveEpicView,
   deleteEpicView,
   type EpicView,
+  stepLabel,
 } from '@aidlc/core';
 import { SKILL_TEMPLATES } from './skillTemplates';
 import {
@@ -6478,7 +6479,7 @@ export class WorkspaceWebview {
       RunStateStore.save(root, runState);
       mirrorRunStateToEpic(root, runState, readYaml(root));
       void vscode.window.showInformationMessage(
-        `Pipeline run "${epicId}" started — current step: ${runState.steps[runState.currentStepIdx].agent}.`,
+        `Pipeline run "${epicId}" started — current step: ${stepLabel(runState.steps[runState.currentStepIdx])}.`,
       );
       this.refresh();
     } catch (err) {

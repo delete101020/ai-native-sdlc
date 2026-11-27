@@ -23,6 +23,8 @@ import { resolvePath } from './RunState';
 export interface StepDrift {
   stepIdx: number;
   agent: string;
+  /** Display name (step `name`, else agent). */
+  label: string;
   /** The step's status in the run state at verify time. */
   status: string;
   /** Recorded artifacts that no longer exist on disk. */
@@ -91,6 +93,7 @@ export function verifyRun(args: {
       drift.push({
         stepIdx: step.stepIdx,
         agent: step.agent,
+        label: step.name ?? step.agent,
         status: step.status,
         missing,
         missingMarkers,

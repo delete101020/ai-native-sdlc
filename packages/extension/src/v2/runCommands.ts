@@ -406,7 +406,7 @@ export async function markStepDoneCommand(runIdArg?: string, stepIdxArg?: number
   const gate = canStartStep({ state, pipeline, workspaceRoot: root, stepIdx });
   if (!gate.ok) {
     const choice = await vscode.window.showWarningMessage(
-      `Step "${state.steps[stepIdx].agent}" is missing required upstream artifacts:\n${gate.missing.join(', ')}`,
+      `Step "${stepDisplayName(state.steps[stepIdx])}" is missing required upstream artifacts:\n${gate.missing.join(', ')}`,
       { modal: false },
       'Mark done anyway',
       'Cancel',
@@ -473,7 +473,7 @@ export async function undoStepDoneCommand(runIdArg?: string, stepIdxArg?: number
     ? 'approved and advanced the run'
     : `moved it to "${step.status}"`;
   const choice = await vscode.window.showWarningMessage(
-    `Undo "Mark step done" on "${step.agent}"? Marking it done ${was}. ` +
+    `Undo "Mark step done" on "${stepDisplayName(step)}"? Marking it done ${was}. ` +
     'The step reopens at the same revision — no artifact is touched and no rework is recorded.',
     { modal: true },
     'Undo mark done',
@@ -484,7 +484,7 @@ export async function undoStepDoneCommand(runIdArg?: string, stepIdxArg?: number
     const next = undoStepDone({ state, pipeline, stepIdx });
     saveRun(root, next, state);
     void vscode.window.showInformationMessage(
-      `Step "${step.agent}" reopened (revision ${next.steps[stepIdx].revision}, unchanged). ` +
+      `Step "${stepDisplayName(step)}" reopened (revision ${next.steps[stepIdx].revision}, unchanged). ` +
       'Mark it done again when it really is.',
     );
   } catch (err) {
@@ -712,7 +712,7 @@ async function executeAutoReview(
 ): Promise<void> {
   const step = state.steps[stepIdx];
   await vscode.window.withProgress(
-    { location: vscode.ProgressLocation.Notification, title: `Auto-reviewing "${step.agent}"…`, cancellable: false },
+    { location: vscode.ProgressLocation.Notification, title: `Auto-reviewing "${stepDisplayName(step)}"…`, cancellable: false },
     async () => {
       try {
         const verdict = await runAutoReview({ workspaceRoot: root, state, pipeline, stepIdx });
@@ -725,7 +725,7 @@ async function executeAutoReview(
           next.status === 'completed'        ? 'Pipeline completed.' :
           followUp.status === 'awaiting_review' ? 'Awaiting your review — open the epic to approve or reject.' :
           followUp.status === 'rejected'     ? 'Step rejected — fix the artifact and click "Re-verify", or rerun the step.' :
-          followUp.status === 'awaiting_work' ? `Advanced to "${followUp.agent}".` :
+          followUp.status === 'awaiting_work' ? `Advanced to "${stepDisplayName(followUp)}".` :
           'Run state updated.';
         void vscode.window.showInformationMessage(
           `Auto-review ${tag}: ${verdict.reason}\n${action}`,
@@ -1005,7 +1005,7 @@ export async function rerunStepCommand(runIdArg?: string, stepIdxArg?: number): 
     const next = rerunStep({ state, feedback: feedback.trim() || undefined, stepIdx });
     saveRun(root, next, state);
     void vscode.window.showInformationMessage(
-      `Step "${step.agent}" reset (revision ${next.steps[stepIdx].revision}). Run the slash command again, then "Mark step done".`,
+      `Step "${stepDisplayName(step)}" reset (revision ${next.steps[stepIdx].revision}). Run the slash command again, then "Mark step done".`,
     );
   } catch (err) {
     surfaceRunError(err);
@@ -1033,7 +1033,7 @@ export async function rerunStepInlineCommand(
     const next = rerunStep({ state, feedback: feedback.trim() || undefined, stepIdx });
     saveRun(root, next, state);
     void vscode.window.showInformationMessage(
-      `Step "${step.agent}" reset (revision ${next.steps[stepIdx].revision}). Run the slash command again, then "Mark step done".`,
+      `Step "${stepDisplayName(step)}" reset (revision ${next.steps[stepIdx].revision}). Run the slash command again, then "Mark step done".`,
     );
   } catch (err) {
     surfaceRunError(err);
@@ -1072,7 +1072,7 @@ export async function requestStepUpdateInlineCommand(
     saveRun(root, next, state);
     const target = next.steps[stepIdx];
     void vscode.window.showInformationMessage(
-      `Step "${target.agent}" reopened (revision ${target.revision}). Downstream steps reset to pending — work them again after this one.`,
+      `Step "${stepDisplayName(target)}" reopened (revision ${target.revision}). Downstream steps reset to pending — work them again after this one.`,
     );
   } catch (err) {
     surfaceRunError(err);
@@ -1373,7 +1373,7 @@ export async function verifyRunCommand(runIdArg?: string): Promise<void> {
     const parts: string[] = [];
     if (d.missing.length > 0) { parts.push(`missing: ${d.missing.join(', ')}`); }
     if (d.missingMarkers.length > 0) { parts.push(`content: ${d.missingMarkers.join(', ')}`); }
-    return `• step ${d.stepIdx} (${d.agent}) — ${parts.join('; ')}`;
+    return `• step ${d.stepIdx} (${d.label}) — ${parts.join('; ')}`;
   });
   void vscode.window.showWarningMessage(
     `⚠ Drift in ${report.drift.length} of ${report.checked} step(s) for run "${runId}".`,
@@ -1450,13 +1450,13 @@ function notifyStepTransition(root: string, next: RunState, prevIdx: number): vo
   if (next.currentStepIdx === prevIdx) {
     // Same step — must be awaiting_review
     void vscode.window.showInformationMessage(
-      `Step "${step.agent}" produced its artifacts. Awaiting your review — open the epic to approve or reject.`,
+      `Step "${stepDisplayName(step)}" produced its artifacts. Awaiting your review — open the epic to approve or reject.`,
     );
     return;
   }
   // Advanced
   void vscode.window.showInformationMessage(
-    `Advanced to step "${step.agent}". ${howToWorkStep(root, step.agent, next.runId)}`,
+    `Advanced to step "${stepDisplayName(step)}". ${howToWorkStep(root, step.agent, next.runId)}`,
   );
 }
 

@@ -528,7 +528,7 @@ function renderRunDetail(run) {
     const cls = i === run.currentStepIdx ? 'step current' : 'step';
     return \`<div class="\${cls}">
       <div class="num">Step \${i + 1}</div>
-      <div class="agent">\${esc(s.agent)}</div>
+      <div class="agent">\${esc(s.name ?? s.agent)}</div>
       <div class="status s-\${s.status}">\${STATUS_LABEL[s.status] || s.status}</div>
       \${s.revision > 1 ? '<div class="num" style="margin-top:4px">rev '+s.revision+'</div>' : ''}
     </div>\`;
@@ -538,12 +538,12 @@ function renderRunDetail(run) {
   if (run.status === 'completed') {
     actions = '<div class="actions"><h3>✓ Run complete</h3></div>';
   } else if (cur && cur.status === 'awaiting_work') {
-    actions = \`<div class="actions"><h3>Current step: <strong>\${esc(cur.agent)}</strong> (awaiting work)</h3>
+    actions = \`<div class="actions"><h3>Current step: <strong>\${esc(cur.name ?? cur.agent)}</strong> (awaiting work)</h3>
       <p style="color:var(--muted);font-size:12px;margin:8px 0 12px">Run the agent externally, then mark done. The CLI validates produces paths.</p>
       <button class="primary" onclick="runAct('mark-done')">Mark step done</button>
       </div>\`;
   } else if (cur && cur.status === 'awaiting_review') {
-    actions = \`<div class="actions"><h3>Current step: <strong>\${esc(cur.agent)}</strong> (awaiting review)</h3>
+    actions = \`<div class="actions"><h3>Current step: <strong>\${esc(cur.name ?? cur.agent)}</strong> (awaiting review)</h3>
       <button class="primary" onclick="approveWithComment()">Approve</button>
       <button class="danger" onclick="document.getElementById('reject-form').classList.toggle('show')">Reject</button>
       <div class="reject-reason" id="reject-form">
@@ -552,7 +552,7 @@ function renderRunDetail(run) {
       </div>
       </div>\`;
   } else if (cur && cur.status === 'rejected') {
-    actions = \`<div class="actions"><h3>Current step: <strong>\${esc(cur.agent)}</strong> (rejected)</h3>
+    actions = \`<div class="actions"><h3>Current step: <strong>\${esc(cur.name ?? cur.agent)}</strong> (rejected)</h3>
       \${cur.rejectReason ? '<p style="color:var(--red);font-size:13px;margin:8px 0">"'+esc(cur.rejectReason)+'"</p>' : ''}
       <button class="primary" onclick="document.getElementById('feedback-form').classList.toggle('show')">Rerun with feedback</button>
       <div class="feedback" id="feedback-form">
@@ -736,7 +736,7 @@ function renderEpicsList() {
       const cls = i === e.currentStep && e.status === 'in_progress' ? 'step current' : 'step';
       return \`<div class="\${cls}">
         <div class="num">Step \${i + 1}</div>
-        <div class="agent">\${esc(s.agent)}</div>
+        <div class="agent">\${esc(s.name ?? s.agent)}</div>
         <div class="status s-\${s.status}">\${STATUS_LABEL[s.status] || s.status}</div>
       </div>\`;
     }).join('');

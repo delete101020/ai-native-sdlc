@@ -33,7 +33,7 @@ export function revisionFeedback(state: RunState, stepIdx: number): string | nul
 
   const lines: string[] = [];
   if (reason && !fb?.includes(reason)) {
-    lines.push(`Rejected at step ${stepIdx + 1} (${step.agent}): ${reason}`);
+    lines.push(`Rejected at step ${stepIdx + 1} (${step.name ?? step.agent}): ${reason}`);
   }
   if (fb && !reason?.includes(fb)) { lines.push(fb); }
   if (lines.length === 0) { return null; }

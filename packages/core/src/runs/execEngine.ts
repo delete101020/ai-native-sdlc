@@ -481,7 +481,7 @@ async function execLoop(
       if (cfg && n >= cfg.max) {
         hooks.onStalled?.({
           stepIdx: idx, agent: step.agent, label: stepLabel(step), revision: step.revision, runId,
-          reason: `"${step.agent}" ran ${n} batch${n === 1 ? '' : 'es'} (\`max_batches: ${cfg.max}\`) and still ` +
+          reason: `"${stepLabel(step)}" ran ${n} batch${n === 1 ? '' : 'es'} (\`max_batches: ${cfg.max}\`) and still ` +
             'says `Status: continue`. Read its progress before letting it carry on: running exec again allows ' +
             `${cfg.max} more.`,
         });

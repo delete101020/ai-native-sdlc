@@ -202,7 +202,7 @@ describe('a batched step in the exec loop', () => {
       .toEqual({ kind: 'stalled' });
     expect(messages(root)).toHaveLength(2);
     expect(stalled).toBe(
-      '"dev" ran 2 batches (`max_batches: 2`) and still says `Status: continue`. Read its progress before ' +
+      '"implement" ran 2 batches (`max_batches: 2`) and still says `Status: continue`. Read its progress before ' +
       'letting it carry on: running exec again allows 2 more.',
     );
 

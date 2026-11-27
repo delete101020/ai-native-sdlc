@@ -91,7 +91,7 @@ function render(root: string, runIdFilter?: string): void {
     const stepNum = `${run.currentStepIdx + 1}/${run.steps.length}`;
     const current = run.steps[run.currentStepIdx];
     const stepLabel = current
-      ? `${stepNum}  ${current.agent} ${chalk.dim(`(${current.status})`)}`
+      ? `${stepNum}  ${current.name ?? current.agent} ${chalk.dim(`(${current.status})`)}`
       : stepNum;
     table.push([
       chalk.bold(run.runId),

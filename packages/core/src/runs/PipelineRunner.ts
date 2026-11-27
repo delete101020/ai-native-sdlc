@@ -212,7 +212,7 @@ export function markStepDone(args: {
   }
   if (step.status !== 'awaiting_work') {
     throw new PipelineRunError(
-      `Cannot mark step "${step.agent}" done: status is "${step.status}", expected "awaiting_work"`,
+      `Cannot mark step "${step.name ?? step.agent}" done: status is "${step.status}", expected "awaiting_work"`,
     );
   }
 
@@ -235,7 +235,7 @@ export function markStepDone(args: {
   }
   if (missingRequires.length > 0) {
     throw new PipelineRunError(
-      `Step "${step.agent}" is blocked — required upstream artifacts are missing.`,
+      `Step "${step.name ?? step.agent}" is blocked — required upstream artifacts are missing.`,
       missingRequires,
     );
   }
@@ -254,7 +254,7 @@ export function markStepDone(args: {
   }
   if (missing.length > 0) {
     throw new PipelineRunError(
-      `Step "${step.agent}" has not produced its expected artifacts.`,
+      `Step "${step.name ?? step.agent}" has not produced its expected artifacts.`,
       missing,
     );
   }
@@ -275,7 +275,7 @@ export function markStepDone(args: {
     const missingMarkers = norm.produces_contains.filter((marker) => !haystack.includes(marker));
     if (missingMarkers.length > 0) {
       throw new PipelineRunError(
-        `Step "${step.agent}" produced its files but they are missing required content.`,
+        `Step "${step.name ?? step.agent}" produced its files but they are missing required content.`,
         missingMarkers,
       );
     }
@@ -475,7 +475,7 @@ export function submitAutoReviewVerdict(args: {
   }
   if (step.status !== 'awaiting_auto_review') {
     throw new PipelineRunError(
-      `Cannot submit auto-review verdict for step "${step.agent}": status is "${step.status}", expected "awaiting_auto_review"`,
+      `Cannot submit auto-review verdict for step "${step.name ?? step.agent}": status is "${step.status}", expected "awaiting_auto_review"`,
     );
   }
 
@@ -624,12 +624,12 @@ export function retryAutoReview(args: {
   }
   if (step.status !== 'rejected') {
     throw new PipelineRunError(
-      `Cannot re-run auto-review for step "${step.agent}": status is "${step.status}", expected "rejected"`,
+      `Cannot re-run auto-review for step "${step.name ?? step.agent}": status is "${step.status}", expected "rejected"`,
     );
   }
   if (step.autoReviewVerdict?.decision !== 'reject') {
     throw new PipelineRunError(
-      `Step "${step.agent}" was not rejected by its auto-reviewer — rerun it instead.`,
+      `Step "${step.name ?? step.agent}" was not rejected by its auto-reviewer — rerun it instead.`,
     );
   }
   const stepConfig = pipeline.steps[idx];
@@ -641,7 +641,7 @@ export function retryAutoReview(args: {
   }
   if (!normalizeStep(stepConfig).auto_review) {
     throw new PipelineRunError(
-      `Step "${step.agent}" no longer has auto_review enabled in pipeline "${pipeline.id}".`,
+      `Step "${step.name ?? step.agent}" no longer has auto_review enabled in pipeline "${pipeline.id}".`,
     );
   }
 
@@ -678,7 +678,7 @@ export function approveStep(args: {
   }
   if (step.status !== 'awaiting_review') {
     throw new PipelineRunError(
-      `Cannot approve step "${step.agent}": status is "${step.status}", expected "awaiting_review"`,
+      `Cannot approve step "${step.name ?? step.agent}": status is "${step.status}", expected "awaiting_review"`,
     );
   }
   const next = clone(state);
@@ -728,14 +728,14 @@ export function rejectStep(args: {
   // own (see autoRejectRoute). An in-place reject of it would change nothing.
   if (step.status !== 'awaiting_review' && !(isCascade && step.status === 'rejected')) {
     throw new PipelineRunError(
-      `Cannot reject step "${step.agent}": status is "${step.status}", expected "awaiting_review"`,
+      `Cannot reject step "${step.name ?? step.agent}": status is "${step.status}", expected "awaiting_review"`,
     );
   }
 
   if (isCascade) {
     if (pipeline && !isStepEnabled(pipeline, targetIdx as number)) {
       throw new PipelineRunError(
-        `Cannot send step "${step.agent}" back to step ${(targetIdx as number) + 1} ` +
+        `Cannot send step "${step.name ?? step.agent}" back to step ${(targetIdx as number) + 1} ` +
         `("${stepIdentity(state.steps[targetIdx as number])}") — it is disabled in pipeline "${pipeline.id}". ` +
         'Enable it first, or send the work back to a step that runs.',
       );
@@ -787,7 +787,7 @@ export function rerunStep(args: {
   }
   if (step.status !== 'rejected') {
     throw new PipelineRunError(
-      `Cannot rerun step "${step.agent}": status is "${step.status}", expected "rejected"`,
+      `Cannot rerun step "${step.name ?? step.agent}": status is "${step.status}", expected "rejected"`,
     );
   }
   const now = new Date().toISOString();
@@ -835,11 +835,11 @@ export function chooseStepSkill(args: {
   const cfg = pipeline.steps[target.stepIdx];
   const alt = cfg ? stepSkillAlternatives(normalizeStep(cfg)) : undefined;
   if (!alt) {
-    throw new PipelineRunError(`Step "${target.agent}" has no alternative skills to choose from.`);
+    throw new PipelineRunError(`Step "${target.name ?? target.agent}" has no alternative skills to choose from.`);
   }
   if (!alt.options.includes(skill)) {
     throw new PipelineRunError(
-      `Skill "${skill}" is not one of step "${target.agent}"'s alternatives (${alt.options.join(', ')}).`,
+      `Skill "${skill}" is not one of step "${target.name ?? target.agent}"'s alternatives (${alt.options.join(', ')}).`,
     );
   }
   const next = clone(state);
@@ -940,7 +940,7 @@ export function requestStepUpdate(args: {
   const target = state.steps[stepIdx];
   if (target.status !== 'approved') {
     throw new PipelineRunError(
-      `Cannot request update on step "${target.agent}": status is "${target.status}", expected "approved"`,
+      `Cannot request update on step "${target.name ?? target.agent}": status is "${target.status}", expected "approved"`,
     );
   }
 
