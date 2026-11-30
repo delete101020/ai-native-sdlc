@@ -1,5 +1,16 @@
 # Changelog
 
+## 4.0.59
+
+Ask now runs with your workspace environment.
+
+### Added
+
+- The **Ask AIDLC** panel and `aidlc ask` now pass the workspace `environment`
+  from `workspace.yaml` to `claude`, the same way pipeline steps already did.
+  A flag such as `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE: "1"` set there now
+  reaches every `claude` AIDLC starts. Ask still works with no workspace.
+
 ## 4.0.58
 
 Run messages now name a step the way your pipeline names it.

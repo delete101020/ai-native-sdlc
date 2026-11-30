@@ -132,6 +132,10 @@ six sample epics) into the open folder.
 - **One window, one Claude account** — pin a Claude config dir per workspace
   (`aidlcNative.claude.configDir`) or switch with **AIDLC Native: Switch Claude Account**. The status
   bar shows how much of each plan window is used (`5h 2% · 1w 38% · Fable 61%`), the way `/usage` does.
+- **One environment for every `claude`** — `environment` in `workspace.yaml` (and per-agent `env`) is
+  passed to each `claude` AIDLC starts: pipeline steps and the **Ask AIDLC** panel. Use it for Claude Code
+  flags such as `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE: "1"`, which Claude Code ignores in a project's
+  `.claude/settings.json`.
 - **Workspace Builder** — a visual editor for agents, skills, pipelines and recipes.
 - **Requirements import** — pull requirements from Jira, GitHub Issues, Linear, Redmine or a file into
   `requirements.md` (Builder → Analyze, or `aidlc analyze`).

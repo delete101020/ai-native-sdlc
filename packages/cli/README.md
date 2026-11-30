@@ -113,7 +113,8 @@ aidlc ask how do I set up the code-review preset
 Asks the local `claude` CLI a question about AIDLC — what it is, how to set it
 up, and which command does what — grounded in a built-in reference so answers
 stay accurate. Needs `claude` on PATH (run `aidlc doctor` to verify); works even
-before a workspace is initialized.
+before a workspace is initialized. Inside a workspace, `claude` runs with its
+`environment` from `workspace.yaml`.
 
 ### `init` — bootstrap a workspace
 
