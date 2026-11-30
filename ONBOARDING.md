@@ -14,7 +14,7 @@ workflow runs day to day — read **section 7** before you work your first step.
 
 | Need | Check | If missing |
 |---|---|---|
-| Node.js 18+ | `node --version` | Install via [nvm](https://github.com/nvm-sh/nvm). Needed by the CLI. |
+| Node.js 20+ | `node --version` | Install via [nvm](https://github.com/nvm-sh/nvm). Needed by the CLI. |
 | Claude CLI, logged in | `claude --version` | See [Claude Code](https://claude.com/claude-code). The default runner spawns this binary. |
 
 VS Code 1.85.0+, or any editor that installs from Open VSX (Antigravity, Cursor,
@@ -283,5 +283,5 @@ must be runnable headless before it gets a button.
 - [PIPELINE_CONFIG.md](PIPELINE_CONFIG.md) — recipe gates, `produces_contains`, `default_skill`, `strict_mode`, `epic_id_prefix`
 - `README.md` — architecture, full CLI reference, run-state backends
 - `packages/extension/README.md` — the extension's features and commands
-- `AI_NATIVE_SDLC_ALIGNMENT.md` — why the playbook was mapped this way
+- [`docs/design/`](docs/design/AI_NATIVE_SDLC_ALIGNMENT.md) — why the playbook was mapped this way
 - `aidlc guide` — getting-started material in the terminal

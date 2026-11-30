@@ -177,7 +177,7 @@ Everything is in the Command Palette under **AIDLC Native**. The ones you will u
 - VS Code 1.85+, or an editor that installs from Open VSX (Antigravity, Cursor, VSCodium, Windsurf)
 - The [Claude Code](https://claude.com/claude-code) CLI on `PATH`, signed in
 - A folder open (single-file mode is not supported)
-- For the CLI: Node.js 18+
+- For the CLI: Node.js 20+
 
 Upgrading from a build before 4.0? Settings under `aidlc.*` are copied to `aidlcNative.*` the first time
 the extension starts. Keybindings are yours to update: change `aidlc.` to `aidlcNative.` in

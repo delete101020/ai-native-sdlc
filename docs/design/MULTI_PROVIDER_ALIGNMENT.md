@@ -1,7 +1,7 @@
 # Multi-Provider Support — plan & tracking
 
 **Branch:** `feat/ai-native-sdlc-alignment` (a `feat/multi-provider` branch splits off at P1)
-**Sibling doc:** `AI_NATIVE_SDLC_ALIGNMENT.md` — same format, same gating discipline
+**Sibling doc:** [`AI_NATIVE_SDLC_ALIGNMENT.md`](AI_NATIVE_SDLC_ALIGNMENT.md) — same format, same gating discipline
 **Status:** 🟢 P0 locked · P1a shipped (G2, G3, parity check) · P1 shipped (Codex runner, G1) · P3 shipped (cost honesty, `providers:` block) · **P1b shipped and verified live (Copilot runner)** · Codex still unverified live (no `codex` on this machine). P4/P5 stay optional and un-started — but see §5a, the open items the Copilot run surfaced
 **Updated:** 2026-09-27
 
