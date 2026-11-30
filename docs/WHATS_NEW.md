@@ -3,6 +3,13 @@
 Release highlights, newest first. The per-release record is in
 [`packages/extension/CHANGELOG.md`](../packages/extension/CHANGELOG.md).
 
+## v4.0.60 — gates that actually block (this fork)
+
+- **🚦 Definition of Ready gate** — every `native-*` recipe now checks `intent`, `spec` and `build-plan` with `dor.mjs` before you can approve them: no placeholders, no empty sections, testable acceptance criteria, real files in the plan, and a proof for every criterion.
+- **⚖️ Verdicts everywhere** — `verify` and `review` must end in `Verdict: pass` in every recipe; `Verdict: fail` or `Verdict: hold` blocks approval. Re-run `aidlc preset apply ai-native` in an existing workspace to pick both up.
+
+---
+
 ## v4.0.59 — one environment for every claude (this fork)
 
 - **🌱 Ask gets the workspace environment** — the **Ask AIDLC** panel and `aidlc ask` now run `claude` with `environment` from `workspace.yaml`, like pipeline steps already did. Set Claude Code flags such as `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE: "1"` once, there.

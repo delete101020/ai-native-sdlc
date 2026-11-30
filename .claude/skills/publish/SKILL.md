@@ -66,8 +66,8 @@ Edit, by hand:
   (drop merge and release commits). Breaking changes get their own
   `### Breaking` heading with what the user has to do. The Marketplace shows
   this file on the listing's Changelog tab.
-- `README.md` → the version in the source-build example
-  (`aidlc-native-<version>.vsix`, `aidlc --version  # <version>`).
+- `README.md` needs no version bump: its source-build example uses
+  `<version>` / `*.vsix` placeholders on purpose.
 
 Then bring the listing pages up to date. Each registry shows the README packed
 into its artifact, so a page left behind here stays wrong until the next
@@ -78,7 +78,7 @@ release:
 | `packages/extension/README.md` | Marketplace and Open VSX **Details** tab |
 | `packages/extension/package.json` → `description` | Marketplace search results and card |
 | `packages/cli/README.md` (and `AUTOMATION.md`) | npm package page |
-| `README.md` → the newest **What's New** block | GitHub |
+| `docs/WHATS_NEW.md` → the newest block | GitHub (linked from `README.md`) |
 
 For every `feat` and user-visible `fix` in `git log v<old>..HEAD`, check that
 each page it belongs on describes it, and add it where it is missing:
@@ -87,7 +87,7 @@ each page it belongs on describes it, and add it where it is missing:
   extension README's **Features**.
 - A new CLI command, subcommand or option goes in the CLI README's command
   reference, with its real syntax from `node packages/cli/dist/bundle.js <cmd> --help`.
-- The root README's newest **What's New** block names the range it covers.
+- The newest block in `docs/WHATS_NEW.md` names the range it covers.
   Extend it, or open a new block when the release starts a new theme.
 
 Then run the gate — it must pass before the release commit:
@@ -105,7 +105,7 @@ may be waived, with `DOCS_CHECK_IGNORE="term1 term2"`. Name every waived term
 in the step-6 summary. Never waive a whole page, and never skip the gate.
 
 ```
-git add packages/extension/package.json packages/cli/package.json packages/extension/CHANGELOG.md README.md \
+git add packages/extension/package.json packages/cli/package.json packages/extension/CHANGELOG.md docs/WHATS_NEW.md \
         packages/extension/README.md packages/cli/README.md packages/cli/AUTOMATION.md
 git commit -m "chore(release): v<new-version>"
 git tag v<new-version>          # lightweight, like every earlier tag

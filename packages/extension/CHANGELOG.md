@@ -1,5 +1,28 @@
 # Changelog
 
+## 4.0.60
+
+A native-* step that fails its check can no longer be approved.
+
+### Added
+
+- **Definition of Ready gate** on `intent`, `spec` and `build-plan` in every
+  `native-*` recipe. Before the step can be approved, `dor.mjs` reads the
+  artifact and rejects placeholders and TBD/TODO, empty sections, open
+  questions with no owner, missing, duplicate or vague acceptance criteria,
+  unresolved concerns, plan files that don't exist, proofs with no method, and
+  spec criteria the plan never mentions. The planning skills now say what the
+  gate checks, and `PIPELINE_CONFIG.md` documents it.
+
+### Changed
+
+- `verify` and `review` run `verdict.mjs` in every `native-*` recipe, not only
+  `native-lite` and `native-autopilot`. A `Verdict: fail`, `Verdict: hold` or a
+  missing verdict now blocks approval.
+- A workspace set up before 4.0.60 gets the new gates by running
+  `aidlc preset apply ai-native` again (or applying the AI-Native SDLC workflow
+  from the sidebar).
+
 ## 4.0.59
 
 Ask now runs with your workspace environment.

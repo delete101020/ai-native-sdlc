@@ -17,7 +17,7 @@ old="${1:?old version}"; new="${2:?new version}"
 cd "$(git rev-parse --show-toplevel)"
 
 changelog=packages/extension/CHANGELOG.md
-pages=(packages/extension/README.md packages/cli/README.md packages/cli/AUTOMATION.md README.md)
+pages=(packages/extension/README.md packages/cli/README.md packages/cli/AUTOMATION.md README.md docs/WHATS_NEW.md)
 fail=0
 
 section=$(awk -v h="## $new" '$0==h{f=1;next} /^## /{f=0} f' "$changelog")
@@ -56,7 +56,7 @@ fi
 # CLI README, and feat(cli) spares the extension README; any other feat needs both.
 subjects=$(git log --format=%s "v$old..HEAD")
 ext_only='^feat\((extension|webview|sidebar|monitor)\)'
-for p in packages/extension/README.md packages/cli/README.md README.md; do
+for p in packages/extension/README.md packages/cli/README.md docs/WHATS_NEW.md; do
   case "$p" in
     packages/extension/*) feats=$(printf '%s\n' "$subjects" | rg '^feat' | rg -vc '^feat\(cli\)' || true) ;;
     packages/cli/*)       feats=$(printf '%s\n' "$subjects" | rg '^feat' | rg -vc "$ext_only" || true) ;;

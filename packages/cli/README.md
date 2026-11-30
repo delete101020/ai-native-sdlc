@@ -81,6 +81,15 @@ Recipes right-size the pipeline to the task:
 | `native-align` | intent → spec | Agreeing on scope before any code |
 | `native-hotfix` | build-plan → implement → review | Production is down and the cause is known |
 
+Every recipe gates its steps. Before you can approve `intent`, `spec` or
+`build-plan`, the Definition of Ready check `dor.mjs` reads the artifact and
+rejects placeholders and TBD/TODO, empty sections, open questions with no
+owner, missing or vague acceptance criteria, plan files that don't exist,
+proofs with no method, and spec criteria the plan never covers. `verify` and
+`review` must end in `Verdict: pass`; `verdict.mjs` rejects `fail`, `hold` or
+no verdict. A step whose check rejects it cannot be approved. A workspace set
+up before 4.0.60 gets the gates by running `aidlc preset apply ai-native` again.
+
 Pick one yourself with `aidlc epic start <id> --recipe native-full`, or list them
 with `aidlc pipeline recipes`. Stage 6 has its own entry point — see
 [`maintain`](#maintain--stage-6-the-ai-native-return-path).
