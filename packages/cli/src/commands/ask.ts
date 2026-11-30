@@ -1,7 +1,7 @@
 import { execSync } from 'child_process';
 import { Command } from 'commander';
 import chalk from 'chalk';
-import { DefaultRunner, AIDLC_KNOWLEDGE } from '@aidlc/core';
+import { DefaultRunner, AIDLC_KNOWLEDGE, workspaceEnvironment } from '@aidlc/core';
 import { resolveWorkspaceRoot } from '../workspaceRoot';
 
 /**
@@ -48,7 +48,7 @@ export function registerAsk(program: Command): void {
       process.stderr.write('\n');
       const result = await runner.run({
         skill: ASK_SYSTEM_PROMPT,
-        env: {},
+        env: workspaceEnvironment(root),
         args: [userPrompt],
         workspaceRoot: root,
         onOutput: (chunk) => process.stdout.write(chunk),

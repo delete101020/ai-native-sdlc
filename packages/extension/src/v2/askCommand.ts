@@ -12,7 +12,7 @@
  */
 import * as vscode from 'vscode';
 import { spawn, type ChildProcessWithoutNullStreams } from 'child_process';
-import { AIDLC_KNOWLEDGE, buildClaudeSpawnEnv, resolveCommand } from '@aidlc/core';
+import { AIDLC_KNOWLEDGE, buildClaudeSpawnEnv, resolveCommand, workspaceEnvironment } from '@aidlc/core';
 import { guardMessages } from './webviewMessageGuard';
 
 const SUGGESTIONS = [
@@ -194,7 +194,7 @@ export class AskWebview {
     let child: ChildProcessWithoutNullStreams;
     try {
       const exe = resolveCommand('claude');
-      child = spawn(exe.command, [...exe.args, ...args], { cwd, env: buildClaudeSpawnEnv() });
+      child = spawn(exe.command, [...exe.args, ...args], { cwd, env: buildClaudeSpawnEnv(workspaceEnvironment(cwd)) });
     } catch (e) {
       this.fail(e instanceof Error ? e.message : String(e));
       return;

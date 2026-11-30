@@ -158,3 +158,18 @@ export class WorkspaceLoader {
   static get NotFoundError() { return WorkspaceNotFoundError; }
   static get ParseError() { return WorkspaceParseError; }
 }
+
+/**
+ * The workspace-wide `environment` map, resolved — for callers that spawn a CLI
+ * outside a pipeline step (Ask). Empty when there is no workspace or it fails to
+ * load: those callers must keep working before `aidlc init`.
+ */
+export function workspaceEnvironment(workspaceRoot: string | undefined): Record<string, string> {
+  if (!workspaceRoot) { return {}; }
+  try {
+    const ws = WorkspaceLoader.load(workspaceRoot);
+    return ws.envResolver.resolveLayered(ws.config.environment ?? {}, undefined);
+  } catch {
+    return {};
+  }
+}

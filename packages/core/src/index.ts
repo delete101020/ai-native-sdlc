@@ -241,6 +241,7 @@ export {
   WorkspaceParseError,
   WORKSPACE_FILENAME,
   WORKSPACE_DIR,
+  workspaceEnvironment,
 } from './loader/WorkspaceLoader';
 export type {
   LoadedWorkspace,

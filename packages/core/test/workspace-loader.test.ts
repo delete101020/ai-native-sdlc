@@ -7,6 +7,7 @@ import {
   WorkspaceLoader,
   WorkspaceNotFoundError,
   WorkspaceParseError,
+  workspaceEnvironment,
 } from '../src/loader/WorkspaceLoader';
 import { WorkspaceValidationError } from '../src/schema/WorkspaceSchema';
 
@@ -77,6 +78,12 @@ describe('WorkspaceLoader', () => {
     expect(resolved.STATIC_VAR).toBe('literal-value');
     // agent env survives merge
     expect(resolved.SOURCE_DIR).toBe('./cypress/e2e');
+  });
+
+  it('workspaceEnvironment returns the workspace env, and {} with no workspace', () => {
+    expect(workspaceEnvironment(workspace.root).STATIC_VAR).toBe('literal-value');
+    expect(workspaceEnvironment(os.tmpdir())).toEqual({});
+    expect(workspaceEnvironment(undefined)).toEqual({});
   });
 
   it('loads custom skill markdown via SkillLoader', () => {
