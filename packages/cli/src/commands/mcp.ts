@@ -1,7 +1,7 @@
 /**
  * `aidlc mcp` — give a non-Claude harness the same code-graph server (ast-graph or codegraph) Claude has.
  *
- * This is gap G1 from MULTI_PROVIDER_ALIGNMENT.md §4c. Steps 2, 3, 6 and 7 ask
+ * This is gap G1 from docs/design/MULTI_PROVIDER_ALIGNMENT.md §4c. Steps 2, 3, 6 and 7 ask
  * for `blast-radius`; under a CLI that never had the server registered they get
  * nothing back and answer anyway. The VS Code extension registers Claude
  * automatically because `claude mcp add --scope local` is scoped to one project

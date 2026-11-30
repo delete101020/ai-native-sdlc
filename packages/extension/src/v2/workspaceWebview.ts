@@ -404,7 +404,7 @@ interface AgentSummary {
   /**
    * Which harness executes this agent (`default` = Claude Code, `codex`, …).
    * Surfaced next to the model so a mixed pipeline shows, at a glance, which
-   * phases left Claude (MULTI_PROVIDER_ALIGNMENT.md §P3).
+   * phases left Claude (docs/design/MULTI_PROVIDER_ALIGNMENT.md §P3).
    */
   runner?: string;
   integrations?: string[];

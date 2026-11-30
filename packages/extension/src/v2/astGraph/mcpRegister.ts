@@ -42,7 +42,7 @@ interface EnsureOpts {
    * extension registers automatically: Claude's `--scope local` is per-project,
    * so a registration cannot leak into the user's other workspaces. Codex keeps
    * MCP servers per-user, so it is registered only on explicit request —
-   * `aidlc mcp register --runner codex`. See MULTI_PROVIDER_ALIGNMENT.md §4c G1.
+   * `aidlc mcp register --runner codex`. See docs/design/MULTI_PROVIDER_ALIGNMENT.md §4c G1.
    */
   registrar?: McpRegistrar;
 }

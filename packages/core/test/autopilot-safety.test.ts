@@ -2,7 +2,7 @@
  * What makes a run safe to leave alone, and how a step is stopped: runner
  * args from workspace.yaml (and the flags refused there), the autopilot
  * preflight (branch, clean tree, approval gate), `timeout_minutes`, and the
- * "stop now" signal. See AUTOPILOT_READINESS.md §G5 and §4 (R1).
+ * "stop now" signal. See docs/design/AUTOPILOT_READINESS.md §G5 and §4 (R1).
  */
 
 import { describe, it, expect } from 'vitest';

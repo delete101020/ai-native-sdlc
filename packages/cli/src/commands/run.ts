@@ -735,7 +735,7 @@ function cliExecHooks(runId: string, claudeOut: NodeJS.WriteStream): ExecHooks {
     onBudget: (e) => {
       // A spend figure that mixes measured cost with an estimate, or that is
       // missing steps entirely, has to say so — otherwise the user reads a
-      // partial total as the bill (MULTI_PROVIDER_ALIGNMENT.md P0/D5).
+      // partial total as the bill (docs/design/MULTI_PROVIDER_ALIGNMENT.md P0/D5).
       const caveats: string[] = [];
       if (e.estimated && e.estimated > 0) { caveats.push(`$${e.estimated.toFixed(4)} estimated`); }
       if (e.blindSteps && e.blindSteps > 0) {

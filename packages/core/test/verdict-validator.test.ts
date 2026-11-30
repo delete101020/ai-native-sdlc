@@ -4,7 +4,7 @@
  * verify.md and review.md each end in a verdict, and until now nothing read
  * it: `native-lite` ran review with no human gate, so a `hold` went straight
  * to `completed`. The validator reads the `Verdict:` line and fails closed —
- * anything it cannot read is a reject. See AUTOPILOT_READINESS.md §G1.
+ * anything it cannot read is a reject. See docs/design/AUTOPILOT_READINESS.md §G1.
  */
 
 import { describe, it, expect, beforeAll } from 'vitest';

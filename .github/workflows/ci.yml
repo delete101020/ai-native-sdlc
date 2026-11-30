@@ -27,3 +27,21 @@ jobs:
 
       - name: Test core
         run: pnpm --filter @aidlc/core test
+
+      - name: Test extension
+        run: pnpm --filter aidlc-native test
+
+      - name: Typecheck extension
+        run: pnpm --filter aidlc-native typecheck
+
+      - name: CLI smoke test (README quick start, no Claude needed)
+        run: |
+          CLI="$GITHUB_WORKSPACE/packages/cli/dist/index.js"
+          cd "$(mktemp -d)"
+          git init -q
+          node "$CLI" --version
+          node "$CLI" init
+          node "$CLI" preset apply ai-native
+          node "$CLI" validate
+          node "$CLI" epic start EPIC-1 --brief "fix the login redirect loop"
+          test -d docs/epics/EPIC-1

@@ -2,7 +2,7 @@
  * Loads an agent's *persona* markdown — the "who you are" half of the prompt
  * that used to reach the model only by filesystem path.
  *
- * Background (gap G2 in MULTI_PROVIDER_ALIGNMENT.md): `execEngine` composed the
+ * Background (gap G2 in docs/design/MULTI_PROVIDER_ALIGNMENT.md): `execEngine` composed the
  * system prompt from the agent's *skills* alone. The persona was delivered by a
  * line inside each skill body — *"Load your full persona from
  * `.claude/agents/aidlc-native-originator.md`"* — which only works for a harness

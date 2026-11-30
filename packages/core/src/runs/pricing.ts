@@ -1,6 +1,6 @@
 /**
  * Turning a provider's reported token counts into a dollar figure
- * (MULTI_PROVIDER_ALIGNMENT.md §P3).
+ * (docs/design/MULTI_PROVIDER_ALIGNMENT.md §P3).
  *
  * Two kinds of number reach the budget guard and they must never be confused:
  *

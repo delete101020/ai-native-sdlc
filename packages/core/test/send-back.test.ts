@@ -1,7 +1,7 @@
 /**
  * An auto-review reject sends the work back (`on_reject`), bounded by
  * `max_send_backs` and by a check that the code actually changed; one exec
- * loop per run. See AUTOPILOT_READINESS.md §G2, §G4 and §4 (R5).
+ * loop per run. See docs/design/AUTOPILOT_READINESS.md §G2, §G4 and §4 (R5).
  */
 
 import { describe, it, expect } from 'vitest';

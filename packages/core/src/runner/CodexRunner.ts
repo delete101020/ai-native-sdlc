@@ -1,5 +1,5 @@
 /**
- * Codex runner — the first non-Claude harness (MULTI_PROVIDER_ALIGNMENT.md §P1).
+ * Codex runner — the first non-Claude harness (docs/design/MULTI_PROVIDER_ALIGNMENT.md §P1).
  *
  * Shape A: `codex exec` is an agentic CLI with its own tool loop. It reads and
  * writes files itself, so AIDLC hands it a prompt and gets out of the way —

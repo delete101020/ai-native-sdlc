@@ -1,5 +1,5 @@
 /**
- * Harness parity (MULTI_PROVIDER_ALIGNMENT.md §4c, workstream P1a).
+ * Harness parity (docs/design/MULTI_PROVIDER_ALIGNMENT.md §4c, workstream P1a).
  *
  * The property under test is not "the prompt looks nice" — it is that the
  * *information* reaching the model is the same regardless of which harness runs

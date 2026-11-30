@@ -567,7 +567,7 @@ function loadSkills(ws: ReturnType<typeof WorkspaceLoader.load>, skillIds: reado
  * — which assumes a harness that has a read tool and Claude's directory layout.
  * Composing them here makes the prompt self-contained, and makes "which agent
  * runs this phase" a wiring question instead of a quality question.
- * See MULTI_PROVIDER_ALIGNMENT.md §4c.
+ * See docs/design/MULTI_PROVIDER_ALIGNMENT.md §4c.
  */
 function buildStepPrompt(
   ws: ReturnType<typeof WorkspaceLoader.load>,

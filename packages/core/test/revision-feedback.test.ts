@@ -1,7 +1,7 @@
 /**
  * A rerun run headless — `run exec`, "Run to completion" — has to be told why
  * it is running again. It used to get the context pairs and nothing else, so
- * revision 2 ran blind. See AUTOPILOT_READINESS.md §G3.
+ * revision 2 ran blind. See docs/design/AUTOPILOT_READINESS.md §G3.
  */
 
 import { describe, it, expect } from 'vitest';

@@ -6,7 +6,7 @@
  * revision's artifact is still on disk and satisfies the check by itself.
  * Observed live on Copilot CLI: its `create` tool refused to overwrite the
  * existing `spec.md`, the model reported the spec as saved anyway, and the step
- * went to review with the old file (MULTI_PROVIDER_ALIGNMENT.md, risk R1). Any
+ * went to review with the old file (docs/design/MULTI_PROVIDER_ALIGNMENT.md, risk R1). Any
  * harness can do the same.
  *
  * So the exec loop fingerprints the artifacts before the runner starts and

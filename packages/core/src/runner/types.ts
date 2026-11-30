@@ -44,7 +44,7 @@ export interface RunnerContext {
    * this provider. It lives in `workspace.yaml` rather than in AIDLC because
    * asserting that `sonnet` and some other vendor's model are equivalent is a
    * claim about quality, and only the person paying for the run gets to make it
-   * (MULTI_PROVIDER_ALIGNMENT.md P0/D8).
+   * (docs/design/MULTI_PROVIDER_ALIGNMENT.md P0/D8).
    */
   modelAliases?: Record<string, string>;
   /**
@@ -125,7 +125,7 @@ export interface RunnerResult {
  * not load `.claude/agents/<id>.md` for a `--print` invocation, so the persona
  * has to be inlined even for Claude.
  *
- * See MULTI_PROVIDER_ALIGNMENT.md §4c (gaps G1–G3).
+ * See docs/design/MULTI_PROVIDER_ALIGNMENT.md §4c (gaps G1–G3).
  */
 export interface HarnessCapabilities {
   /** The harness loads the agent's persona file by itself. */

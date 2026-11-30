@@ -6,7 +6,7 @@
  * to hard-code `claude mcp add …`, which meant a workspace running any other
  * CLI simply had no `ast-graph` server: the phases that ask for `blast-radius`
  * got nothing back and produced a confident answer anyway. That is gap G1 in
- * MULTI_PROVIDER_ALIGNMENT.md §4c.
+ * docs/design/MULTI_PROVIDER_ALIGNMENT.md §4c.
  *
  * The fix is deliberately *data*, not behaviour. A registrar only builds the
  * argv and reads the output of a `list`; it spawns nothing. That keeps the

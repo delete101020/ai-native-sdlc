@@ -5,7 +5,7 @@
  * `intent.md` of a new epic. What it must *not* do is depend on where the news
  * came from: `incident.md` is the artifact the pipeline gates on, so the phase
  * has to work with no integration configured at all (Q3, locked — see
- * AI_NATIVE_SDLC_ALIGNMENT.md).
+ * docs/design/AI_NATIVE_SDLC_ALIGNMENT.md).
  *
  * So the schema is the contract, not the transport. A human pasting five lines
  * of JSON, a Sentry webhook, an alert forwarder and an OTel threshold rule all

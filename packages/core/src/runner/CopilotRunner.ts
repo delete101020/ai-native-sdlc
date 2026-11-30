@@ -1,5 +1,5 @@
 /**
- * GitHub Copilot CLI runner — a shape A harness (MULTI_PROVIDER_ALIGNMENT.md §4).
+ * GitHub Copilot CLI runner — a shape A harness (docs/design/MULTI_PROVIDER_ALIGNMENT.md §4).
  *
  * `copilot -p` is an agentic CLI with its own tool loop: it reads, writes and
  * runs shell commands itself, so AIDLC hands it the composed prompt and gets out

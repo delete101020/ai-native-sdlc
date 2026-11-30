@@ -148,7 +148,7 @@ function printSection(title: string, checks: Check[]): void {
  * natively while AIDLC inlines the rest. When a layer is supplied by neither,
  * the phase runs blind: it still produces an artifact, just a worse one, and
  * nothing in the run output says why. This section is that warning, before the
- * run rather than after it. See MULTI_PROVIDER_ALIGNMENT.md §4c.
+ * run rather than after it. See docs/design/MULTI_PROVIDER_ALIGNMENT.md §4c.
  */
 function parityChecks(
   root: string,
@@ -247,7 +247,7 @@ function parityChecks(
 /**
  * Providers: is each configured CLI actually here, which concrete model will
  * each agent run on, and do we know what any of it costs
- * (MULTI_PROVIDER_ALIGNMENT.md §P3).
+ * (docs/design/MULTI_PROVIDER_ALIGNMENT.md §P3).
  *
  * The cost lines exist because P0/D5 requires a blind provider to be named out
  * loud. A budget ceiling that silently sums a Codex step as $0 is not a

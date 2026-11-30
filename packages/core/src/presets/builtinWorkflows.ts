@@ -511,7 +511,7 @@ const AINATIVE_PHASES: PhaseDef[] = [
     // `github` is a *declarative permission*, not runtime wiring: it says this
     // agent may read GitHub, and stays inert until a github MCP server is
     // configured. The phase itself reads the diff locally and needs no remote
-    // (Q2, locked — see AI_NATIVE_SDLC_ALIGNMENT.md).
+    // (Q2, locked — see docs/design/AI_NATIVE_SDLC_ALIGNMENT.md).
     capabilities: ['github', 'files'],
     dependsOn: ['verify'],
   },

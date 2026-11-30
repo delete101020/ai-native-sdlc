@@ -2,7 +2,7 @@
  * Resolves the repository's *project instruction* file — the standing rules a
  * harness is expected to read before it touches the code.
  *
- * Background (gap G3 in MULTI_PROVIDER_ALIGNMENT.md): the skill bodies say
+ * Background (gap G3 in docs/design/MULTI_PROVIDER_ALIGNMENT.md): the skill bodies say
  * *"Read `CLAUDE.md`"*. Claude Code loads that file itself, so the sentence is
  * satisfied for free. No other CLI does: Codex reads `AGENTS.md`, Gemini CLI
  * reads `GEMINI.md`, and a phase pointed at `CLAUDE.md` on either would run

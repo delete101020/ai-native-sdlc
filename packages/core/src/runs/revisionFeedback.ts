@@ -6,7 +6,7 @@
  * the prompt, and the slash command's structural contract says to read the
  * epic's history. A headless run sent only the context pairs, so after a Send
  * back, "Run to completion" ran revision 2 with revision 1's prompt and no word
- * of what had been rejected. See AUTOPILOT_READINESS.md §G3.
+ * of what had been rejected. See docs/design/AUTOPILOT_READINESS.md §G3.
  *
  * Kept short on purpose (D3): labels and content only, each piece once.
  */

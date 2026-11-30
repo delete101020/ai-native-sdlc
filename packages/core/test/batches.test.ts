@@ -1,6 +1,6 @@
 /**
  * A `batches: true` step runs as a series of fresh sessions, each ending its
- * report on `Status: continue` or `Status: done`. See AUTOPILOT_READINESS.md
+ * report on `Status: continue` or `Status: done`. See docs/design/AUTOPILOT_READINESS.md
  * §G7 (D7a–e).
  */
 

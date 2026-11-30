@@ -36,7 +36,7 @@ const integrationIcons: Record<string, React.ReactNode> = {
 /**
  * A badge is shown only for a non-Claude harness. `default` is on almost every
  * agent, so badging it would be noise; the fact worth surfacing is that *this*
- * phase left Claude (MULTI_PROVIDER_ALIGNMENT.md §P3).
+ * phase left Claude (docs/design/MULTI_PROVIDER_ALIGNMENT.md §P3).
  */
 function isProviderRunner(runner?: string): boolean {
   return !!runner && runner !== 'default';

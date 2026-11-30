@@ -7,7 +7,7 @@
  * common, so it lives here: a second CLI runner is then argument shaping plus
  * an event mapper, not a rewrite of the transport.
  *
- * See MULTI_PROVIDER_ALIGNMENT.md §P1.
+ * See docs/design/MULTI_PROVIDER_ALIGNMENT.md §P1.
  */
 
 export interface LineSink {

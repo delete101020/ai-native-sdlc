@@ -7,7 +7,7 @@
  * skills reached the rest by *naming file paths* (`.claude/agents/…`,
  * `CLAUDE.md`). That works only on a harness with Claude's directory layout,
  * and it is what made "run this phase on another CLI" a quality question rather
- * than a wiring question. See MULTI_PROVIDER_ALIGNMENT.md §4c.
+ * than a wiring question. See docs/design/MULTI_PROVIDER_ALIGNMENT.md §4c.
  *
  * Section headings match `composeSkill` in `presets/builtinWorkflows.ts`, which
  * does the same composition for the *interactive* slash-command path, so a

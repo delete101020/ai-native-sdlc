@@ -55,7 +55,7 @@ export function stepModelOptions(
   return { model: stepModel ?? agent.model, ...(models.length > 1 ? { models } : {}) };
 }
 
-// ── Cross-provider model resolution (MULTI_PROVIDER_ALIGNMENT.md §P1) ───────
+// ── Cross-provider model resolution (docs/design/MULTI_PROVIDER_ALIGNMENT.md §P1) ───────
 
 /**
  * The three aliases above are Claude Code's own vocabulary. They mean nothing
