@@ -81,3 +81,9 @@ a screenshot, a scratch database. If none exists, building it is step 1 of `Orde
 ## Output
 
 Write `docs/epics/$0/artifacts/plan.md`.
+
+A Definition of Ready check (`.aidlc/validators/dor.mjs`) reads it before anyone
+can approve it, and rejects: a template placeholder or `TBD` / `TODO` left in, an
+empty required section, a file under `Files` that does not exist and is not
+marked new, a proof that does not say how it is shown, and any AC id of
+`spec.md` that appears nowhere in the plan.

@@ -29,6 +29,17 @@ A step with no entry keeps the gates its pipeline declares.
 rejects the step, and the reject reason is the report's "Shortest path to …"
 list.
 
+In the AI-Native pipeline these gates are the default, not just a recipe
+override: every native-* recipe runs `verdict.mjs` on verify and review, and
+`dor.mjs` (the Definition of Ready) on intent, spec and build-plan, before the
+human gate. A step its validator rejects cannot be approved; fix the artifact
+and **Re-verify**. `dor.mjs` rejects template placeholders and `TBD` / `TODO`
+left in, empty required sections, an open question with nobody to answer it, a
+spec with no acceptance criterion (or an AC with no id or criterion, a
+duplicate id, a vague word such as "appropriate" / "phù hợp"), an unresolved
+concern, a plan file that does not exist and is not marked new, a proof that
+does not say how it runs, and an AC of `spec.md` the plan never mentions.
+
 Gates can also be changed on a *running* epic, with
 `aidlc epic step set <epic> <step> --no-human-review` or the **Human** /
 **Auto** checkboxes on the step in the sidebar. **Auto** runs the script named

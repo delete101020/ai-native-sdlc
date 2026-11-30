@@ -46,5 +46,10 @@ Load your full persona from `.claude/agents/aidlc-native-originator.md` before s
 
 Write `docs/epics/$0/artifacts/intent.md`.
 
+A Definition of Ready check (`.aidlc/validators/dor.mjs`) reads it before anyone
+can approve it, and rejects: a template placeholder left in (`[Title]`,
+`<epic-id>`, `<yyyy-mm-dd>`), `TBD` / `TODO`, an empty section 1–6, or an open
+question that names nobody who can answer it.
+
 Then state, in one line, what the next phase (`/spec $0`) will need that this
 document does not yet supply.

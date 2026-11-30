@@ -443,6 +443,11 @@ const SPECKIT_RECIPES: RecipeDef[] = [
  * globalDefaultsInstaller writes all workflows' files into the single flat
  * `~/.claude/{agents,skills}/aidlc-<file>.md` namespace.
  */
+/** Definition of Ready for intent.md / spec.md / plan.md; fails closed. */
+const DOR_VALIDATOR = '.aidlc/validators/dor.mjs';
+/** Reads the `Verdict:` line a verify or review step writes; fails closed. */
+const VERDICT_VALIDATOR = '.aidlc/validators/verdict.mjs';
+
 const AINATIVE_PHASES: PhaseDef[] = [
   {
     id: 'intent', name: 'Intent', persona: 'native-originator', skillFiles: ['native-intent'], model: PLANNING_MODEL,
@@ -450,7 +455,8 @@ const AINATIVE_PHASES: PhaseDef[] = [
     inputs: 'A raw idea, a ticket, a support thread',
     outputs: 'intent.md — problem, who hurts, cost, evidence, done-looks-like',
     artifact: 'intent.md',
-    humanReview: true, autoReview: false,
+    // Definition of Ready: a half-filled document is rejected before anyone can approve it.
+    humanReview: true, autoReview: true, autoReviewRunner: DOR_VALIDATOR,
     capabilities: ['jira', 'core-business', 'web'],
   },
   {
@@ -459,7 +465,7 @@ const AINATIVE_PHASES: PhaseDef[] = [
     inputs: 'intent.md, CLAUDE.md, project skills, existing product docs',
     outputs: 'spec.md — testable requirements, acceptance criteria, flagged concerns',
     artifact: 'spec.md',
-    humanReview: true, autoReview: false,
+    humanReview: true, autoReview: true, autoReviewRunner: DOR_VALIDATOR,
     capabilities: ['jira', 'figma', 'core-business', 'web'],
     dependsOn: ['intent'],
   },
@@ -469,7 +475,7 @@ const AINATIVE_PHASES: PhaseDef[] = [
     inputs: 'spec.md, CLAUDE.md, the codebase (via ast-graph)',
     outputs: 'plan.md — files, order, risks, proofs, feedback loop',
     artifact: 'plan.md',
-    humanReview: true, autoReview: false,
+    humanReview: true, autoReview: true, autoReviewRunner: DOR_VALIDATOR,
     capabilities: ['github', 'files'],
     dependsOn: ['spec'],
   },
@@ -489,7 +495,8 @@ const AINATIVE_PHASES: PhaseDef[] = [
     inputs: 'spec.md, plan.md, the branch',
     outputs: 'verify.md — per-criterion verdict with evidence',
     artifact: 'verify.md',
-    humanReview: true, autoReview: false,
+    // A `fail` (or no readable verdict) rejects the step: it cannot be approved.
+    humanReview: true, autoReview: true, autoReviewRunner: VERDICT_VALIDATOR,
     capabilities: ['github', 'files'],
     dependsOn: ['implement'],
   },
@@ -499,7 +506,8 @@ const AINATIVE_PHASES: PhaseDef[] = [
     inputs: 'The diff, CLAUDE.md, the loaded skills, spec.md, verify.md',
     outputs: 'review.md — findings traced to the policy line they violate, plus a ship/hold verdict',
     artifact: 'review.md',
-    humanReview: true, autoReview: false,
+    // A `hold` (or no readable verdict) rejects the step: it cannot be approved.
+    humanReview: true, autoReview: true, autoReviewRunner: VERDICT_VALIDATOR,
     // `github` is a *declarative permission*, not runtime wiring: it says this
     // agent may read GitHub, and stays inert until a github MCP server is
     // configured. The phase itself reads the diff locally and needs no remote
@@ -526,8 +534,6 @@ const AINATIVE_PHASES: PhaseDef[] = [
   },
 ];
 
-/** Reads the `Verdict:` line a verify or review step writes; fails closed. */
-const VERDICT_VALIDATOR = '.aidlc/validators/verdict.mjs';
 /** Runs the project's own checks (`CHECKS`) on what implement built. */
 const CI_VALIDATOR = '.aidlc/validators/ci.mjs';
 

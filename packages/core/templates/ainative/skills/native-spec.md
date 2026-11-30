@@ -81,3 +81,10 @@ the recorded decision, or defer it explicitly with a named owner.
 ## Output
 
 Write `docs/epics/$0/artifacts/spec.md` with no unresolved `[CONCERN]` blocks.
+
+A Definition of Ready check (`.aidlc/validators/dor.mjs`) reads it before anyone
+can approve it, and rejects: a template placeholder or `TBD` / `TODO` left in, an
+empty required section, no functional requirement, an acceptance criterion with
+no id or no Given / When / Then, a duplicate AC id, a vague word ("appropriate",
+"as needed", "phù hợp", …) in a requirement or AC, and a concern with no
+resolution or owner.
