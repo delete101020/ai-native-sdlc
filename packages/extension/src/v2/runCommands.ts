@@ -48,6 +48,7 @@ import {
   chooseStepModel,
   recordLaunchFeedback,
   pickAgentModel,
+  parseModelChoice,
   normalizeStep,
   submitAutoReviewVerdict,
   retryAutoReview,
@@ -1215,11 +1216,34 @@ export function recordLaunchedFeedback(
 }
 
 /**
+ * The runner a launch of this step runs on: the agent's own, unless the model
+ * picked on the card names another (`copilot:mai-code-2`). `default` (Claude)
+ * when the step cannot be found — the launch it guards was Claude-only before.
+ */
+export function launchRunnerFor(root: string, runId: string, stepIdx: number | null): string {
+  try {
+    const state = RunStateStore.load(root, runId);
+    if (!state) { return 'default'; }
+    const idx = stepIdx ?? state.currentStepIdx;
+    const rec = state.steps[idx];
+    const doc = readYaml(root);
+    const agent = doc?.agents.find((a) => a.id === rec?.agent);
+    if (!agent) { return 'default'; }
+    const agentRunner = typeof agent.runner === 'string' && agent.runner.trim() ? agent.runner.trim() : 'default';
+    const choice = pickAgentModel(stepModelOptionsFor(doc, state, idx), rec?.chosenModel);
+    return parseModelChoice(choice, agentRunner).runner;
+  } catch {
+    return 'default';
+  }
+}
+
+/**
  * The `--model` a Run with Claude launch passes, taken from the agent that owns
  * the step — the same model the unattended runner uses. Without it the
  * terminal runs the user's session default, so a `sonnet` step ran on Opus.
- * `undefined` (no flag) for an agent that names no model, one on another
- * runner, or a launch we cannot pin to a step.
+ * `undefined` (no flag)
+ * for an agent that names no model, a choice on another runner, or a launch
+ * we cannot pin to a step.
  */
 export function launchModelFor(root: string, runId: string, stepIdx: number | null): string | undefined {
   try {
@@ -1230,9 +1254,10 @@ export function launchModelFor(root: string, runId: string, stepIdx: number | nu
     const doc = readYaml(root);
     const agent = doc?.agents.find((a) => a.id === agentId);
     if (!agent) { return undefined; }
-    const runner = typeof agent.runner === 'string' && agent.runner.trim() ? agent.runner.trim() : 'default';
+    const agentRunner = typeof agent.runner === 'string' && agent.runner.trim() ? agent.runner.trim() : 'default';
+    const choice = pickAgentModel(stepModelOptionsFor(doc, state, stepIdx ?? state.currentStepIdx), rec?.chosenModel);
+    const { runner, model } = parseModelChoice(choice, agentRunner);
     if (runner !== 'default') { return undefined; }
-    const model = pickAgentModel(stepModelOptionsFor(doc, state, stepIdx ?? state.currentStepIdx), rec?.chosenModel);
     const providers = doc?.providers as Record<string, ProviderConfig> | undefined;
     return claudeModelArg(model, providerAliases(providers, 'default'));
   } catch {

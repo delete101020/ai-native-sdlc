@@ -55,6 +55,59 @@ export function stepModelOptions(
   return { model: stepModel ?? agent.model, ...(models.length > 1 ? { models } : {}) };
 }
 
+// ── Runner-qualified choices ─────────────────────────────────────────────────
+
+/**
+ * Runners a `model` / `models` entry may name as a prefix, e.g.
+ * `copilot:mai-code-2`. `claude` is accepted as the spelling people reach
+ * for and means `default`. `custom` is left out: it needs a `runner_path`,
+ * which belongs to the agent, not to one of its choices.
+ */
+const CHOICE_RUNNER_PREFIXES: Readonly<Record<string, string>> = {
+  default: 'default',
+  claude: 'default',
+  codex: 'codex',
+  gemini: 'gemini',
+  copilot: 'copilot',
+};
+
+/**
+ * Split one `model` / `models` entry into the runner it runs on and the model
+ * that runner is told to use. A bare entry (`sonnet`) runs on the agent's own
+ * runner, as it always has; `copilot:mai-code-2` runs on Copilot whatever the
+ * agent declares, so one picker can offer Claude and another provider side by
+ * side. Only a known runner counts as a prefix — an id with a colon of its
+ * own (`llama3:8b`) is passed through whole. `copilot:` alone means "Copilot,
+ * on its own default model".
+ */
+export function parseModelChoice(
+  choice: string | undefined,
+  agentRunner: string,
+): { runner: string; model?: string } {
+  const trimmed = choice?.trim();
+  if (!trimmed) { return { runner: agentRunner }; }
+  const colon = trimmed.indexOf(':');
+  if (colon > 0) {
+    const runner = CHOICE_RUNNER_PREFIXES[trimmed.slice(0, colon).trim().toLowerCase()];
+    if (runner) {
+      const model = trimmed.slice(colon + 1).trim();
+      return model ? { runner, model } : { runner };
+    }
+  }
+  return { runner: agentRunner, model: trimmed };
+}
+
+/** Every runner an agent can run on: its own, and any its choices name. */
+export function choiceRunners(
+  agent: { runner: string; model?: string; models?: readonly string[] },
+  stepModel?: string,
+): string[] {
+  // Every pick comes from one of these entries; with none, the agent's runner.
+  const entries = [agent.model, stepModel, ...(agent.models ?? [])].filter((e): e is string => !!e?.trim());
+  if (entries.length === 0) { return [agent.runner]; }
+  return [...new Set(entries.map((e) => parseModelChoice(e, agent.runner).runner))];
+}
+
 // ── Cross-provider model resolution (docs/design/MULTI_PROVIDER_ALIGNMENT.md §P1) ───────
 
 /**

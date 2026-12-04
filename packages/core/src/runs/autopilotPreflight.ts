@@ -37,6 +37,7 @@ import { codeFingerprint, uncommittedPaths } from './codeFingerprint';
 import { epicsRoot } from './EpicScaffold';
 import type { RunState, StepRecord } from './RunState';
 import { normalizeStep } from '../schema/WorkspaceSchema';
+import { choiceRunners } from '../presets/models';
 import type { PipelineConfig, WorkspaceConfig } from '../schema/WorkspaceSchema';
 
 /** What the hook command has to mention to count as the approval gate. */
@@ -182,12 +183,17 @@ export function autopilotPreflight(args: {
     }
   }
 
+  // Any step that may run on Claude, counting choices a picker can switch to
+  // (`claude:opus` on a Copilot agent) — the pick can change mid-run.
   const claudeSteps = new Set(
     state.steps
       .filter((s) => s.status !== 'approved' && s.status !== 'skipped')
-      .map((s) => config.agents.find((a) => a.id === s.agent))
-      .filter((a) => a?.runner === 'default')
-      .map((a) => a!.id),
+      .filter((s) => {
+        const agent = config.agents.find((a) => a.id === s.agent);
+        const cfg = args.pipeline.steps[s.stepIdx];
+        return !!agent && choiceRunners(agent, cfg ? normalizeStep(cfg).model : undefined).includes('default');
+      })
+      .map((s) => s.agent),
   );
   if (claudeSteps.size > 0) {
     const gate = findApprovalGate(root, { userConfigDir: args.userConfigDir });

@@ -1647,7 +1647,7 @@ function StepDetail({
             >
               {modelChoices.map((m) => (
                 <option key={m} value={m}>
-                  {m}{m === focused.defaultModel ? ' (default)' : ''}
+                  {modelChoiceLabel(m, focused.modelChoiceRunners?.[m])}{m === focused.defaultModel ? ' (default)' : ''}
                 </option>
               ))}
             </select>
@@ -1686,6 +1686,7 @@ function StepDetail({
         activity={activity}
         otherActivities={otherActivities}
         stepLabel={stepLabel}
+        runner={pickedModel ? focused.modelChoiceRunners?.[pickedModel] : undefined}
       />
       <DirtyUpstreamWarning focused={focused} />
       <RequestUpdateAction epic={epic} focused={focused} focusedIdx={focusedIdx} />
@@ -2250,6 +2251,30 @@ function DetailValue({ children, empty }: { children: React.ReactNode; empty?: b
   );
 }
 
+/** Display name of a runner id, for buttons and the model picker. */
+function runnerLabel(runner: string | undefined): string {
+  switch (runner) {
+    case undefined:
+    case 'default': return 'Claude';
+    case 'copilot': return 'Copilot';
+    case 'codex': return 'Codex';
+    case 'gemini': return 'Gemini';
+    default: return runner;
+  }
+}
+
+/**
+ * A picker entry as `Runner · model`. A `runner:model` entry loses its prefix
+ * (the runner is already named); a bare one keeps its text whole.
+ */
+function modelChoiceLabel(choice: string, runner: string | undefined): string {
+  const colon = choice.indexOf(':');
+  const prefixed = colon > 0 && runner !== undefined
+    && ['default', 'claude', 'codex', 'gemini', 'copilot'].includes(choice.slice(0, colon).trim().toLowerCase());
+  const model = prefixed ? choice.slice(colon + 1).trim() : choice;
+  return `${runnerLabel(runner)} · ${model || 'its default'}`;
+}
+
 function RunGate({
   epic,
   focused,
@@ -2261,6 +2286,7 @@ function RunGate({
   activity,
   otherActivities,
   stepLabel,
+  runner,
 }: {
   epic: EpicSummary;
   focused: EpicStepDetailFull;
@@ -2276,6 +2302,11 @@ function RunGate({
   /** Dispatches on sibling steps — they gate the whole-run action only. */
   otherActivities: AgentActivity[];
   stepLabel: (idx: number) => string;
+  /**
+   * The runner the picked model runs on. Anything but Claude (`default`)
+   * runs the step headless through the exec loop, so the button says which.
+   */
+  runner?: string;
 }) {
   const [rejectOpen, setRejectOpen] = useState(false);
   const [rerunOpen, setRerunOpen] = useState(false);
@@ -2497,7 +2528,7 @@ function RunGate({
                   }}
                 >
                   <Play className="h-3 w-3" />
-                  {hasFeedback ? 'Update with feedback' : 'Run with Claude'}
+                  {hasFeedback ? 'Update with feedback' : `Run with ${runnerLabel(runner)}`}
                 </GateButton>
               );
             })()}

@@ -781,6 +781,8 @@ export interface EpicStepDetailFull {
   selectedModel?: string;
   /** The agent's `model`. */
   defaultModel?: string;
+  /** Runner each of {@link modelChoices} runs on (`default` = Claude Code). */
+  modelChoiceRunners?: Record<string, string>;
   /** Basename of the step's first `produces:` path — the file the user
    *  expects to see written by this step (e.g. `PRD.md`). Falls back to
    *  the agent meta artifact when the step doesn't declare one. */

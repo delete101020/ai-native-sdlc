@@ -37,7 +37,7 @@ import { readBatchStatusFile } from './batchStatus';
 import { autopilotPreflight, AUTOPILOT_ENV } from './autopilotPreflight';
 import { STOP_GRACE_MS } from '../runner/processTree';
 import { estimateCostUsd, ratesFromConfig, providerAliases } from './pricing';
-import { pickAgentModel, resolveProviderModel, stepModelOptions } from '../presets/models';
+import { parseModelChoice, pickAgentModel, resolveProviderModel, stepModelOptions } from '../presets/models';
 import type { RunState, StepLeftover, StepRecord } from './RunState';
 import type { PipelineConfig, AgentConfig } from '../schema/WorkspaceSchema';
 import { normalizeStep, resolveStepSkills, stepSkillAlternatives, DEFAULT_MAX_SEND_BACKS } from '../schema/WorkspaceSchema';
@@ -650,14 +650,23 @@ async function execStep(
   const skillIds = norm ? resolveStepSkills(norm, agent.skills, chosen) : [...agent.skills];
   // An agent (or step) offering several models runs the one picked on the card.
   const modelOpts = stepModelOptions(agent, norm?.model);
-  const agentModel = pickAgentModel(modelOpts, stepRec.chosenModel);
+  const choice = pickAgentModel(modelOpts, stepRec.chosenModel);
+  // A choice may name its runner (`copilot:mai-code-2`), so the agent this
+  // step runs as is the declared one with that runner swapped in. Everything
+  // below that depends on the runner — harness, aliases, args, rates,
+  // provenance — reads `runAgent`, never `agent.runner`.
+  const parsedChoice = parseModelChoice(choice, agent.runner);
+  const runAgent: AgentConfig = parsedChoice.runner === agent.runner
+    ? agent
+    : { ...agent, runner: parsedChoice.runner as AgentConfig['runner'] };
+  const agentModel = parsedChoice.model;
 
   // Resolved before the prompt because the prompt depends on what this
   // runner's harness already supplies.
   let runner: AidlcRunner;
   let prompt: ComposedPrompt;
   try {
-    runner = ws.runners.resolve(agent);
+    runner = ws.runners.resolve(runAgent);
   } catch (err) {
     hooks.onStepFailed?.({ stepIdx, agent: agentId, label: stepLabel(stepRec), message: `Failed to resolve runner for agent "${agentId}": ${errMsg(err)}` });
     return 'failed';
@@ -715,7 +724,7 @@ async function execStep(
 
   hooks.onStepStart?.({
     stepIdx, agent: agentId, label: stepLabel(stepRec), revision: stepRec.revision,
-    skills: skillIds, model: agentModel, context: userMessage,
+    skills: skillIds, model: choice, context: userMessage,
     total: state.steps.length,
     rejections: (stepRec.history ?? []).filter((h) => h.kind === 'reject').length,
     dirtyUpstream: dirtyUpstreamOf({ state, pipeline, stepIdx })
@@ -726,8 +735,8 @@ async function execStep(
   // model here rather than inside the runner means the concrete id can be
   // recorded on the step, so a finished run says which model wrote each
   // artifact instead of only which tier was asked for.
-  const aliases = providerAliases(ws.config.providers, agent.runner);
-  const resolvedModel = resolveProviderModel(agent.runner, agentModel, aliases);
+  const aliases = providerAliases(ws.config.providers, runAgent.runner);
+  const resolvedModel = resolveProviderModel(runAgent.runner, agentModel, aliases);
 
   // Fingerprinted before the runner starts: on a rerun the previous
   // revision's artifact would otherwise pass the `produces` check unchanged.
@@ -763,7 +772,7 @@ async function execStep(
       workspaceRoot: root,
       model: agentModel,
       modelAliases: aliases,
-      extraArgs: ws.config.providers[agent.runner]?.args,
+      extraArgs: ws.config.providers[runAgent.runner]?.args,
       signal: stop.signal,
       onOutput: (chunk) => hooks.onOutput?.(chunk),
       onError: (chunk) => hooks.onErrorOutput?.(chunk),
@@ -846,9 +855,9 @@ async function execStep(
         hooks.onStepFailed?.({ stepIdx, agent: agentId, label: stepLabel(stepRec), message: `Run "${runId}" disappeared.` });
         return 'failed';
       }
-      recordProvenance(rec, { agent, resolvedModel, agentModel, skillIds, alternatives, modelOpts });
+      recordProvenance(rec, { agent: runAgent, resolvedModel, choice, skillIds, alternatives, modelOpts });
       delete rec.leftover;
-      const cost = addBatchCost(rec, batchNo, result, batchCost(result, ws, agent.runner, resolvedModel ?? agentModel));
+      const cost = addBatchCost(rec, batchNo, result, batchCost(result, ws, runAgent.runner, resolvedModel ?? agentModel));
       rec.history = [...(rec.history ?? []), {
         kind: 'batch', at: new Date().toISOString(), revision: rec.revision, batch: batchNo,
         ...(cost !== undefined ? { costUsd: cost } : {}),
@@ -884,9 +893,9 @@ async function execStep(
     // survives the reload-each-iteration loop.
     // Provenance of the step, recorded whether or not a cost came back.
     const rec = freshState.steps[stepIdx];
-    recordProvenance(rec, { agent, resolvedModel, agentModel, skillIds, alternatives, modelOpts });
+    recordProvenance(rec, { agent: runAgent, resolvedModel, choice, skillIds, alternatives, modelOpts });
     delete rec.leftover;
-    addBatchCost(rec, batchNo, result, batchCost(result, ws, agent.runner, resolvedModel ?? agentModel));
+    addBatchCost(rec, batchNo, result, batchCost(result, ws, runAgent.runner, resolvedModel ?? agentModel));
     next = markStepDone({ state: freshState, pipeline, workspaceRoot: root });
   } catch (err) {
     if (err instanceof PipelineRunError && err.missing?.length) {
@@ -902,7 +911,7 @@ async function execStep(
   const doneStep = next.steps[stepIdx];
   hooks.onStepResult?.({
     stepIdx, agent: agentId, label: stepLabel(stepRec), status: doneStep.status, costUsd: doneStep.costUsd,
-    costEstimated: doneStep.costEstimated, runner: agent.runner, model: resolvedModel,
+    costEstimated: doneStep.costEstimated, runner: runAgent.runner, model: resolvedModel,
   });
   return 'done';
 }
@@ -941,9 +950,11 @@ function batchInstructions(report: string, batchNo: number, revision: number): s
 
 /** Which runner, model and skill produced the step's current revision. */
 function recordProvenance(rec: StepRecord, p: {
+  /** The agent as it ran: its runner is the one the choice named. */
   agent: AgentConfig;
   resolvedModel: string | undefined;
-  agentModel: string | undefined;
+  /** The entry picked, as written in `models` (`copilot:mai-code-2`). */
+  choice: string | undefined;
   skillIds: readonly string[];
   alternatives: unknown;
   modelOpts: { models?: unknown };
@@ -951,7 +962,7 @@ function recordProvenance(rec: StepRecord, p: {
   rec.runner = p.agent.runner;
   rec.model = p.resolvedModel;
   if (p.alternatives) { rec.skill = p.skillIds[0]; }
-  if (p.modelOpts.models) { rec.chosenModel = p.agentModel; }
+  if (p.modelOpts.models) { rec.chosenModel = p.choice; }
 }
 
 /** What one runner execution cost, or nothing when it is not known. */

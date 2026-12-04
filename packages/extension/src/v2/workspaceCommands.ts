@@ -21,6 +21,7 @@ import {
   WORKSPACE_FILENAME,
   stepAgentId,
   refreshWorkspaceCommands,
+  RunStateStore,
 } from '@aidlc/core';
 
 import {
@@ -41,6 +42,7 @@ import { loadAllBuiltinPresets, BUILTIN_WORKFLOWS } from './builtinPresets';
 import { installWorkflowGlobalsCommand } from './installWorkflowGlobalsCommand';
 import { uninstallWorkflowGlobalsCommand } from './uninstallWorkflowGlobalsCommand';
 import { readYaml } from './yamlIO';
+import { execRunToCompletion } from './execRun';
 import { agentActivity, type AgentStopReason } from './agentActivity';
 import { StandardPickerWebview } from './standardPickerWebview';
 import { startEpicCommand, editEpicDescriptionCommand, changeEpicWorkflowCommand } from './epicWizard';
@@ -68,6 +70,7 @@ import {
   recordLaunchedModel,
   recordLaunchedFeedback,
   launchModelFor,
+  launchRunnerFor,
 } from './runCommands';
 
 /**
@@ -466,9 +469,24 @@ export function registerV2WorkspaceCommands(
           `the "feedback" field of steps[${at.stepIdx}] in ${at.file}. Read it before anything else.`;
       }
 
-      ensureCommandFiles(root);
       recordLaunchedSkill(root, id, step, slash);
       recordLaunchedModel(root, id, step);
+
+      // A model picked on another runner (`copilot:mai-code-2`) is not Claude's
+      // to run: opening a Claude terminal would quietly put the step on Claude.
+      // That runner has no interactive launch here, so the step runs headless
+      // through the exec loop, just this one step — the feedback recorded
+      // above reaches it the same way a rerun's does. The runs watcher redraws
+      // the panel as it goes.
+      const runner = launchRunnerFor(root, id, step);
+      if (runner !== 'default') {
+        const state = RunStateStore.load(root, id);
+        const untilIdx = step ?? state?.currentStepIdx;
+        void execRunToCompletion(root, id, { autoApprove: false, untilIdx }, () => undefined);
+        return;
+      }
+
+      ensureCommandFiles(root);
 
       // GH-73 Problem B: Always create fresh terminal; never reuse existing
       // one since it might be at shell prompt, not Claude REPL.

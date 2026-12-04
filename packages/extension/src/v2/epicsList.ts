@@ -24,6 +24,7 @@ import {
   FOLLOW_UPS_FILE,
   stepSkillAlternatives,
   pickAgentModel,
+  parseModelChoice,
   resolveArtifactPath,
   relativeEpicRoot,
   expandEpicRoot,
@@ -128,6 +129,12 @@ export interface EpicSummary {
     selectedModel?: string;
     /** The agent's `model`, so the card can label it. */
     defaultModel?: string;
+    /**
+     * The runner each of {@link modelChoices} runs on — the agent's own, or the
+     * one a `runner:model` entry names — so the card can say which CLI its Run
+     * button starts.
+     */
+    modelChoiceRunners?: Record<string, string>;
     /** Basename of the first `produces:` path — surfaced as the step's
      *  artifact label on the Epic detail panel. */
     artifact?: string;
@@ -1347,10 +1354,15 @@ function readEpicSummary(
       ...(() => {
         const opts = agentModelOptions(doc, agent, stepModelByIdx.get(i));
         if (!opts.models) { return {}; }
+        const declared = doc?.agents?.find((a) => a.id === agent)?.runner;
+        const agentRunner = typeof declared === 'string' && declared.trim() ? declared.trim() : 'default';
         return {
           modelChoices: opts.models,
           selectedModel: pickAgentModel(opts, runState?.steps.find((r) => r.stepIdx === i)?.chosenModel),
           defaultModel: pickAgentModel(opts),
+          modelChoiceRunners: Object.fromEntries(
+            opts.models.map((m) => [m, parseModelChoice(m, agentRunner).runner]),
+          ),
         };
       })(),
       artifact: stepArtifactByIdx.get(i),

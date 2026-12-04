@@ -65,6 +65,11 @@ const AgentSchema = z.preprocess(
    * Models the user may pick between on the epic card (e.g. `[sonnet, opus]`),
    * `model` preselected. For steps where two tiers are both good enough and
    * the trade is cost against depth. Omitted = the agent runs on `model` only.
+   *
+   * An entry (and `model`) may name the runner it runs on as a prefix —
+   * `[sonnet, "copilot:mai-code-2", "codex:gpt-5-codex"]` — so the picker
+   * switches provider as well as model. `claude:` means `default`; a bare
+   * entry runs on the agent's `runner`. See `parseModelChoice`.
    */
   models: z.array(z.string().min(1)).optional(),
   // `default` keeps meaning Claude Code: renaming it to `claude` would

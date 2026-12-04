@@ -27,6 +27,8 @@ import {
   isCodexMcpConfigured,
   isClaudeTierAlias,
   resolveProviderModel,
+  parseModelChoice,
+  choiceRunners,
   providerAliases,
   ratesFromConfig,
   findApprovalGate,
@@ -172,7 +174,7 @@ function parityChecks(
   // rather than once, because the answer genuinely differs: a repo carrying both
   // CLAUDE.md and AGENTS.md gives each harness the file written for it, and a
   // single line here would name one of them and quietly mislead about the other.
-  const runners = [...new Set(ws.config.agents.map((a) => a.runner))];
+  const runners = [...new Set(ws.config.agents.flatMap((a) => choiceRunners(a)))];
   for (const runner of runners) {
     const caps = capsFor(runner);
     const label = runners.length > 1 ? `project instructions (${runner})` : 'project instructions';
@@ -257,7 +259,7 @@ function providerChecks(
   ws: NonNullable<Awaited<ReturnType<typeof WorkspaceLoader.load>>>,
 ): Check[] {
   const checks: Check[] = [];
-  const runners = [...new Set(ws.config.agents.map((a) => a.runner))].sort();
+  const runners = [...new Set(ws.config.agents.flatMap((a) => choiceRunners(a)))].sort();
   const rates = ratesFromConfig(ws.config.providers);
 
   for (const runner of runners) {
@@ -299,22 +301,32 @@ function providerChecks(
   }
 
   // Which concrete model each agent ends up on, after alias resolution.
+  // Every entry an agent offers, since a `runner:model` choice can put one
+  // agent on several providers.
   for (const agent of ws.config.agents) {
-    if (agent.runner === 'custom' || !agent.model) { continue; }
-    const aliases = providerAliases(ws.config.providers, agent.runner);
-    const resolved = resolveProviderModel(agent.runner, agent.model, aliases);
+    const entries = [...new Set([agent.model, ...(agent.models ?? [])].filter((e): e is string => !!e?.trim()))];
+    for (const entry of entries) {
+      const { runner, model } = parseModelChoice(entry, agent.runner);
+      if (runner === 'custom') { continue; }
+      const label = entries.length > 1 ? `model "${agent.id}" (${entry})` : `model "${agent.id}"`;
+      if (!model) {
+        checks.push(ok(label, `${runner}'s own default model`));
+        continue;
+      }
+      const aliases = providerAliases(ws.config.providers, runner);
+      const resolved = resolveProviderModel(runner, model, aliases);
 
-    if (agent.runner === 'default') {
-      checks.push(ok(`model "${agent.id}"`, `${agent.model} — resolved by Claude Code`));
-    } else if (resolved && resolved !== agent.model) {
-      checks.push(ok(`model "${agent.id}"`,
-        `${agent.model} → ${resolved} (providers.${agent.runner}.model_aliases)`));
-    } else if (resolved) {
-      checks.push(ok(`model "${agent.id}"`, `${resolved}, passed to ${agent.runner} verbatim`));
-    } else if (isClaudeTierAlias(agent.model)) {
-      checks.push(warn(`model "${agent.id}"`,
-        `"${agent.model}" is a Claude tier alias — ${agent.runner} will use its own default model. `
-        + `Declare providers.${agent.runner}.model_aliases.${agent.model} to pin one.`));
+      if (runner === 'default') {
+        checks.push(ok(label, `${model} — resolved by Claude Code`));
+      } else if (resolved && resolved !== model) {
+        checks.push(ok(label, `${model} → ${resolved} (providers.${runner}.model_aliases)`));
+      } else if (resolved) {
+        checks.push(ok(label, `${resolved}, passed to ${runner} verbatim`));
+      } else if (isClaudeTierAlias(model)) {
+        checks.push(warn(label,
+          `"${model}" is a Claude tier alias — ${runner} will use its own default model. `
+          + `Declare providers.${runner}.model_aliases.${model} to pin one.`));
+      }
     }
   }
 
@@ -369,7 +381,7 @@ function autopilotChecks(root: string, ws: ReturnType<typeof WorkspaceLoader.loa
     checks.push(ok(`autopilot pipeline${autopilot.length !== 1 ? 's' : ''}`, autopilot.join(', ')));
   }
 
-  const usesClaude = ws.config.agents.some((a) => a.runner === 'default');
+  const usesClaude = ws.config.agents.some((a) => choiceRunners(a).includes('default'));
   if (usesClaude) {
     const gate = findApprovalGate(root);
     checks.push(gate.found
@@ -392,8 +404,11 @@ function autopilotChecks(root: string, ws: ReturnType<typeof WorkspaceLoader.loa
   for (const id of autopilot) {
     const pipeline = ws.config.pipelines.find((p) => p.id === id)!;
     const runners = new Set(pipeline.steps
-      .map((s) => ws.config.agents.find((a) => a.id === (typeof s === 'string' ? s : s.agent))?.runner)
-      .filter((r): r is NonNullable<typeof r> => !!r && r !== 'default'));
+      .flatMap((s) => {
+        const agent = ws.config.agents.find((a) => a.id === (typeof s === 'string' ? s : s.agent));
+        return agent ? choiceRunners(agent, normalizeStep(s).model) : [];
+      })
+      .filter((r) => r !== 'default'));
     for (const runner of runners) {
       checks.push(warn(`"${id}" on ${runner}`,
         `the approval gate is a Claude Code hook, and ${runner} steps run without it — they rely on ${runner}'s own sandbox`));

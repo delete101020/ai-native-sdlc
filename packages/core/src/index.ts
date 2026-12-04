@@ -576,6 +576,7 @@ export type { BuiltinWorkflow, WorkspacePreset as BuiltinWorkspacePreset, Worksp
 export {
   PLANNING_MODEL, CODING_MODEL, FAST_MODEL,
   CLAUDE_TIER_ALIASES, isClaudeTierAlias, resolveProviderModel, pickAgentModel, stepModelOptions,
+  parseModelChoice, choiceRunners,
 } from './presets/models';
 
 // Global Claude-config-dir install of built-in agent/skill files (ext + CLI).
