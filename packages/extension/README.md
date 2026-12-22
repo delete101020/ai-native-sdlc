@@ -115,8 +115,8 @@ six sample epics) into the open folder.
 - **Follow-up epics** — **New follow-up epic** parks work found mid-epic as `<parent>-F<n>`, and one
   follow-up can follow several epics (**Also follows**); its agents read each parent's `intent.md` and
   `spec.md` first. A step's `followups.json` opens a batch of them at once.
-- **An Epics panel that scales** — search by ID or name, a flat or grouped view, tags and filters,
-  **Go to Epic** (`Ctrl+Alt+E`), an active epic that follows your git branch, and **My epics**, which
+- **An Epics panel that scales** — search by ID or name, a flat or grouped view, tags and filters
+  (tags fold to two rows, **+N more** shows the rest), **Go to Epic** (`Ctrl+Alt+E`), an active epic that follows your git branch, and **My epics**, which
   says which agent just stopped and is waiting on you.
 - **Saved Epics views** — save the current filters, search and sort under a name (`epic_views` in
   `.aidlc/user.yaml`); each view is a chip above the filters and its own section in the sidebar.

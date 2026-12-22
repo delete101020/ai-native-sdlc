@@ -3,6 +3,12 @@
 Release highlights, newest first. The per-release record is in
 [`packages/extension/CHANGELOG.md`](../packages/extension/CHANGELOG.md).
 
+## v4.0.62 — a tidier Epics panel (this fork)
+
+- **🏷️ Tag filter in two rows** — a workspace with many tags no longer pushes the Epics list off the screen: tags stop at two rows, **+N more** shows the rest, and tags you are filtering by stay in view.
+
+---
+
 ## v4.0.61 — pick the provider, not just the model (this fork)
 
 - **🔀 Runner in the model picker** — a `models` entry can name its runner (`copilot:mai-code-2`, `codex:gpt-5-codex`, `claude:opus`), so one picker on the epic card offers Claude and another provider side by side.

@@ -1,5 +1,16 @@
 # Changelog
 
+## 4.0.62
+
+The tag filter in the Epics panel no longer pushes the list off the screen.
+
+### Changed
+
+- **Tag filter held to two rows.** The tags above the Epics list stop at two
+  rows under every status. **+N more** shows the rest and **Show less** folds
+  them again. Tags you are filtering by move to the front while folded, so an
+  active filter is never hidden.
+
 ## 4.0.61
 
 The model picker can switch provider, and CodeGraph moves to 1.6.7.
