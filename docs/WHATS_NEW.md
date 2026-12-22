@@ -3,6 +3,13 @@
 Release highlights, newest first. The per-release record is in
 [`packages/extension/CHANGELOG.md`](../packages/extension/CHANGELOG.md).
 
+## v4.0.61 — pick the provider, not just the model (this fork)
+
+- **🔀 Runner in the model picker** — a `models` entry can name its runner (`copilot:mai-code-2`, `codex:gpt-5-codex`, `claude:opus`), so one picker on the epic card offers Claude and another provider side by side.
+- **🕸️ CodeGraph 1.6.7** — the opt-in code-graph engine is updated, and an index built by an older engine is rebuilt once in the background. Unused CodeGraph versions are cleaned up.
+
+---
+
 ## v4.0.60 — gates that actually block (this fork)
 
 - **🚦 Definition of Ready gate** — every `native-*` recipe now checks `intent`, `spec` and `build-plan` with `dor.mjs` before you can approve them: no placeholders, no empty sections, testable acceptance criteria, real files in the plan, and a proof for every criterion.

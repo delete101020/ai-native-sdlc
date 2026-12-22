@@ -105,6 +105,9 @@ six sample epics) into the open folder.
   `max_send_backs`), long steps run in `batches`, and each step can have `timeout_minutes`. It refuses
   to start on `main` or a dirty tree, stops cleanly before a step that needs a person, and a run cut
   short — out of usage, timed out, **Stop now** — picks up from the code it left behind.
+- **Pick the model and the runner** — list `models` on an agent and choose one per step on the epic card.
+  An entry may name its runner, as in `[sonnet, "copilot:mai-code-2", "codex:gpt-5-codex"]`, so one picker
+  offers Claude and another provider side by side; a pick on another provider runs that step headless.
 - **Switch a step off** — a step with `enabled: false` is skipped (shown as *SKIPPED*) and what depends
   on it moves on without it; `aidlc epic step disable|enable <epic> <step>` does it on a running epic.
 - **Start Epic inputs** — a field per capability, or the whole `inputs.json` as free JSON for values no
@@ -131,7 +134,8 @@ six sample epics) into the open folder.
 - **Epic memory** — a short per-epic digest of decisions and constraints that any agent can load cheaply.
 - **Code graph for Claude** — an [ast-graph](https://github.com/emtyty/ast-graph) (default) or
   [CodeGraph](https://github.com/colbymchenry/codegraph) MCP server, registered for the project so Claude
-  answers structural questions without grepping. CodeGraph suits large repos.
+  answers structural questions without grepping. CodeGraph suits large repos;
+  when an update brings a new CodeGraph engine, the project's index is rebuilt once in the background.
 - **AIDLC Monitor** — token usage and cost, session insights from Claude Code transcripts, and live agent
   sessions through [agents-observe](https://github.com/simple10/agents-observe). Its **Efficiency
   Suggestions** flag workflow habits (`runaway-agent-turns`, `mega-session`, `repeated-prompts`,

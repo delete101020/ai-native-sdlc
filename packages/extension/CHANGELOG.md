@@ -1,5 +1,30 @@
 # Changelog
 
+## 4.0.61
+
+The model picker can switch provider, and CodeGraph moves to 1.6.7.
+
+### Added
+
+- **Pick the runner with the model.** An entry in an agent's `model` or
+  `models` may name its runner as a prefix, such as `copilot:mai-code-2`,
+  `codex:gpt-5-codex` or `claude:opus`, so one picker on the epic card offers
+  Claude and another provider side by side. An entry with no prefix runs on the
+  agent's own runner, as before.
+- **Run with Claude** names the runner you picked. A choice on another provider
+  runs that one step headless instead of opening a Claude terminal.
+
+### Changed
+
+- `aidlc doctor` and the autopilot preflight check every runner an agent's
+  choices can reach, not only the agent's own.
+- The CodeGraph engine is now 1.6.7 (was 1.6.0). An index an older engine built
+  is rebuilt once in the background the first time you open the project, which
+  can take a while on a large repo. Restart a Claude session that was already
+  open to move it to the new version.
+- CodeGraph versions that no Claude or Codex config points at any more are
+  removed from the extension's storage, about 250 MB each.
+
 ## 4.0.60
 
 A native-* step that fails its check can no longer be approved.

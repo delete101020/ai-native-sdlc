@@ -250,9 +250,26 @@ providers:
   default:
     model_aliases:
       opus: claude-opus-5-5
-``` AIDLC ships **no** built-in tier map: saying
+```
+
+AIDLC ships **no** built-in tier map: saying
 `sonnet` equals some other vendor's model is a claim about your work that only you
 can make, and a guessed model id fails the run outright.
+
+An agent's `model`, and each entry in its `models` list, may name the runner it
+runs on as a prefix, so one agent can offer several providers:
+
+```yaml
+agents:
+  - id: implementer
+    model: sonnet
+    models: [sonnet, "copilot:mai-code-2", "codex:gpt-5-codex"]
+```
+
+The prefixes are `claude:` (the `default` runner), `codex:`, `gemini:` and
+`copilot:`. An entry without one runs on the agent's own `runner`; a prefix with
+no model (`"copilot:"`) uses that provider's default. `aidlc doctor` checks every
+runner the choices reach.
 
 `rates` prices the tokens a CLI reports, for the providers that report tokens
 rather than dollars (Codex does; Claude Code reports a measured
