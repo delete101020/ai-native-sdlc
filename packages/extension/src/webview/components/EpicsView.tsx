@@ -1,8 +1,9 @@
 import { Fragment, useCallback, useEffect, useRef, useState, useMemo } from 'react';
-import { Plus, Brain, FolderOpen, Pencil, Radio, ChevronRight, RefreshCw, Tag as TagIcon, X, ArrowDownUp, Star, List, ListTree, Search, Archive, Bookmark, BookmarkPlus } from 'lucide-react';
+import { Plus, Brain, FolderOpen, Pencil, Radio, ChevronRight, RefreshCw, X, ArrowDownUp, Star, List, ListTree, Search, Archive, Bookmark, BookmarkPlus } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { WorkspaceState, EpicSummary, EpicFilter, EpicView, FollowUpContext } from '@/lib/types';
 import { EpicCard } from './EpicCard';
+import { TagFilterBar } from './TagFilterBar';
 import { StartEpicModal } from './StartEpicModal';
 import { ReportSignalModal } from './ReportSignalModal';
 import { postMessage, onHostMessage } from '@/lib/bridge';
@@ -636,44 +637,12 @@ export function EpicsView({
       </div>
 
       {tagCounts.length > 0 && (
-        <div className="flex flex-wrap items-center gap-1.5">
-          <TagIcon className="h-3 w-3 shrink-0 text-muted-foreground" />
-          {tagCounts.map(([tag, count]) => {
-            const on = tagFilter.includes(tag);
-            return (
-              <button
-                key={tag}
-                type="button"
-                onClick={() =>
-                  setTagFilter((cur) => (on ? cur.filter((t) => t !== tag) : [...cur, tag]))
-                }
-                title={on ? `Stop filtering by ${tag}` : `Show only epics tagged ${tag}`}
-                className={cn(
-                  'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[10.5px] font-semibold tracking-wide transition-colors',
-                  on
-                    ? 'border-primary bg-primary/15 text-primary'
-                    : 'border-border text-muted-foreground hover:border-primary/40 hover:text-foreground',
-                )}
-              >
-                {tag}
-                <span className={cn('font-sans text-[9.5px] tabular-nums', on ? 'text-primary/70' : 'text-muted-foreground/70')}>
-                  {count}
-                </span>
-              </button>
-            );
-          })}
-          {tagFilter.length > 0 && (
-            <button
-              type="button"
-              onClick={() => setTagFilter([])}
-              title="Clear the tag filter"
-              className="inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] text-muted-foreground hover:text-foreground"
-            >
-              <X className="h-2.5 w-2.5" />
-              Clear
-            </button>
-          )}
-        </div>
+        <TagFilterBar
+          tags={tagCounts}
+          selected={tagFilter}
+          onToggle={toggleTag}
+          onClear={() => setTagFilter([])}
+        />
       )}
 
       {visible.length === 0 ? (
