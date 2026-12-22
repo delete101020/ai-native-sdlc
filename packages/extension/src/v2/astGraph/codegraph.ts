@@ -21,25 +21,29 @@
 
 import * as vscode from 'vscode';
 import * as fs from 'fs';
+import * as os from 'os';
 import * as path from 'path';
 import { execFile } from 'child_process';
+
+import { claudeJsonPath, codexConfigPath } from '@aidlc/core';
 
 import { downloadFile, runChecked, sha256OfFile } from './binary';
 import { ensureMcpServer, type McpRegistration } from './mcpRegister';
 import { ensureClaudeMdHint } from './claudeMdHint';
+import { isIndexOutdated, pruneOldBundles } from './codegraphUpgrade';
 
-export const CODEGRAPH_VERSION = '1.6.0';
+export const CODEGRAPH_VERSION = '1.6.7';
 export const CODEGRAPH_MCP_NAME = 'codegraph';
 const RELEASE_BASE = `https://github.com/colbymchenry/codegraph/releases/download/v${CODEGRAPH_VERSION}`;
 
-/** Archive name + SHA256 per `<platform>-<arch>`, from the v1.6.0 SHA256SUMS. */
+/** Archive name + SHA256 per `<platform>-<arch>`, from the v1.6.7 SHA256SUMS. */
 const TARGETS: Record<string, { asset: string; sha256: string }> = {
-  'darwin-arm64': { asset: 'codegraph-darwin-arm64.tar.gz', sha256: '1c73033512d55f67be04717e81532e8beaf7be6fb8531f51a179fa23064ad480' },
-  'darwin-x64': { asset: 'codegraph-darwin-x64.tar.gz', sha256: 'cb86a2b62ee676b62a56bf8423600e7d867e752e57f323cdc98c0f6236efd908' },
-  'linux-arm64': { asset: 'codegraph-linux-arm64.tar.gz', sha256: '6dc935a7b8f1a61e688a578b98ea34680eb2e36d7b91db079d64f4011f1a668f' },
-  'linux-x64': { asset: 'codegraph-linux-x64.tar.gz', sha256: 'de3391f79ed42622d937e6cd5b7642a7ea8bb7d1473607e80b879ba73ef216b0' },
-  'win32-arm64': { asset: 'codegraph-win32-arm64.zip', sha256: '3ca980010bd718a6b5e75be1145806ae6491afb1a59a2cec6cee4bf5c39f1b3a' },
-  'win32-x64': { asset: 'codegraph-win32-x64.zip', sha256: 'cd76c3c3391f2d40abef12b142151950b6d77abc2d8429e648f89eaa90f5b68a' },
+  'darwin-arm64': { asset: 'codegraph-darwin-arm64.tar.gz', sha256: '76ed0835ec605ee7c3542325c33af358e53f75db9280eae1eea6636f62f7542e' },
+  'darwin-x64': { asset: 'codegraph-darwin-x64.tar.gz', sha256: '7948dfea4a74d63bfb68c700091de89dbd372e76c47ba9ce56fecb021afa430e' },
+  'linux-arm64': { asset: 'codegraph-linux-arm64.tar.gz', sha256: 'bc1628a1c1aed58db08976fcbf7f297c9a166b6a112c09ca08c588549c4e4dec' },
+  'linux-x64': { asset: 'codegraph-linux-x64.tar.gz', sha256: '55910bef8053997c5ffd0224e87d6543a498f0ad7ac320458fb33df662217a16' },
+  'win32-arm64': { asset: 'codegraph-win32-arm64.zip', sha256: 'dedf14412c1c19827bbc75391c2f1f522410b9bab4596d2139c5a94b1f11e68f' },
+  'win32-x64': { asset: 'codegraph-win32-x64.zip', sha256: 'b2c7c9d71ecb7616103f50b9592e15cbc21877667d3c4f530a48ed354060ad2c' },
 };
 
 /** How to start CodeGraph: `command` + `args` come before the subcommand. */
@@ -55,6 +59,8 @@ interface Summary {
   languages: string[];
   lastIndexed: string | null;
   pending: number;
+  /** Built by an older engine; only a full `index` brings it up to date. */
+  outdated: boolean;
 }
 
 export interface CodeGraphOptions {
@@ -139,6 +145,7 @@ export function registerCodeGraph(
           languages: Array.isArray(j.languages) ? j.languages : [],
           lastIndexed: j.lastIndexed ?? null,
           pending: (p.added ?? 0) + (p.modified ?? 0) + (p.removed ?? 0),
+          outdated: isIndexOutdated(j),
         }
         : null;
     } catch (err) {
@@ -204,6 +211,27 @@ export function registerCodeGraph(
     }
     await refreshSummary(folder);
     await registerMcp(folder);
+    if (summary?.outdated) {
+      // After a CODEGRAPH_VERSION bump. Registered first, so Claude has the
+      // server even if this fails; a failure is retried on the next activation.
+      output.appendLine('CodeGraph: index was built by an older engine — rebuilding it once.');
+      await withBusy('re-indexing', () => run(['index', cwd], cwd, 60 * 60 * 1000), true);
+      await refreshSummary(folder);
+    }
+  }
+
+  /** Before re-registering, so a bundle some session may still run is kept until a later start. */
+  async function pruneBundles(): Promise<void> {
+    try {
+      const removed = await pruneOldBundles(
+        path.join(context.globalStorageUri.fsPath, 'codegraph'),
+        CODEGRAPH_VERSION,
+        [claudeJsonPath(), path.join(os.homedir(), '.claude.json'), codexConfigPath(os.homedir())],
+      );
+      if (removed.length) output.appendLine(`CodeGraph: removed unused bundle(s) ${removed.join(', ')}.`);
+    } catch (err) {
+      output.appendLine(`CodeGraph: old bundles kept — ${err instanceof Error ? err.message : String(err)}`);
+    }
   }
 
   async function bootstrap(): Promise<void> {
@@ -222,6 +250,7 @@ export function registerCodeGraph(
       return;
     }
     updateStatusBar();
+    await pruneBundles();
     const primary = primaryFolder();
     if (!primary) { output.appendLine('CodeGraph: no workspace folder open.'); return; }
     await bringUp(primary);
