@@ -98,6 +98,20 @@ describe('reading an existing registration', () => {
     expect(readProjectMcpServer('c:\\Projects\\other', 'codegraph', file)).toBeNull();
   });
 
+  it('finds the server when the same project is listed under both drive-letter cases', () => {
+    const file = path.join(tmp(), '.claude.json');
+    const entry = { type: 'stdio', command: 'old.exe', args: ['serve'] };
+    const found = { name: 'codegraph', command: 'old.exe', args: ['serve'] };
+    for (const projects of [
+      { 'C:/Projects/app': { mcpServers: {} }, 'c:/Projects/app': { mcpServers: { codegraph: entry } } },
+      { 'C:/Projects/app': { mcpServers: { codegraph: entry } }, 'c:/Projects/app': {} },
+    ]) {
+      fs.writeFileSync(file, JSON.stringify({ projects }));
+      expect(readProjectMcpServer('c:\\Projects\\app', 'codegraph', file)).toEqual(found);
+      expect(readProjectMcpServer('c:/Projects/app', 'codegraph', file)).toEqual(found);
+    }
+  });
+
   it('returns null for an unknown project, a missing file, or malformed JSON', () => {
     const dir = tmp();
     const file = path.join(dir, '.claude.json');

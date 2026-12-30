@@ -148,14 +148,17 @@ export function readProjectMcpServer(
   }
   const projects = (parsed as { projects?: Record<string, unknown> })?.projects ?? {};
   // Claude keys projects by its own spelling of the path — `C:/x/y` on Windows,
-  // where VS Code hands us `c:\x\y`. Fall back to a normalised match.
-  const key = workspaceRoot in projects
-    ? workspaceRoot
-    : Object.keys(projects).find((k) => sameProjectPath(k, workspaceRoot));
-  const project = (key ? projects[key] : undefined) as { mcpServers?: Record<string, unknown> } | undefined;
-  const server = project?.mcpServers?.[name] as
-    | { command?: unknown; args?: unknown; env?: unknown }
-    | undefined;
+  // where VS Code hands us `c:\x\y` — and one file can hold both `C:/x/y` and
+  // `c:/x/y`. Claude finds a server under either, so look through every match:
+  // stopping at the first reported a registered server as missing, and its
+  // stale entry was then never replaced (`mcp add` refuses an existing name).
+  const server = Object.keys(projects)
+    .filter((k) => k === workspaceRoot || sameProjectPath(k, workspaceRoot))
+    .sort((a, b) => Number(b === workspaceRoot) - Number(a === workspaceRoot))
+    .map((k) => (projects[k] as { mcpServers?: Record<string, unknown> } | null)?.mcpServers?.[name] as
+      | { command?: unknown; args?: unknown; env?: unknown }
+      | undefined)
+    .find((s) => typeof s?.command === 'string');
   if (!server || typeof server.command !== 'string') { return null; }
   const args = Array.isArray(server.args)
     ? server.args.filter((a): a is string => typeof a === 'string')
