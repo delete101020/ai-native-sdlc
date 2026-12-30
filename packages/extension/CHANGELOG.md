@@ -1,5 +1,18 @@
 # Changelog
 
+## 4.0.63
+
+Claude no longer loses the code graph after an extension update.
+
+### Fixed
+
+- **Stale code-graph server is replaced again (Windows).** Claude's config can
+  list one project twice, under `C:` and `c:`. AIDLC then missed the code-graph
+  entry it had registered earlier and could not update it, so Claude kept
+  starting a copy that had been removed and steps reported that the
+  `codegraph` MCP server could not connect. The entry is now found under either
+  spelling and refreshed when the workspace opens. No manual step is needed.
+
 ## 4.0.62
 
 The tag filter in the Epics panel no longer pushes the list off the screen.

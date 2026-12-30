@@ -3,8 +3,9 @@
 Release highlights, newest first. The per-release record is in
 [`packages/extension/CHANGELOG.md`](../packages/extension/CHANGELOG.md).
 
-## v4.0.62 — a tidier Epics panel (this fork)
+## v4.0.62 – v4.0.63 — a tidier Epics panel (this fork)
 
+- **🧹 Fix (Windows)** — steps no longer report that the `codegraph` MCP server cannot connect after an extension update: a stale entry is replaced even when Claude lists the project under both `C:` and `c:`.
 - **🏷️ Tag filter in two rows** — a workspace with many tags no longer pushes the Epics list off the screen: tags stop at two rows, **+N more** shows the rest, and tags you are filtering by stay in view.
 
 ---
